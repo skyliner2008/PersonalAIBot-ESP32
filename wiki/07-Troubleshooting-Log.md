@@ -16,6 +16,18 @@ This page documents common issues encountered during development and their solut
 
 | # | Issue | Category | Status |
 |---|-------|----------|--------|
+| T254 | [[#T254 smart_home บน S3: บอร์ดรีเซ็ตตอนเรียก Tuya ครั้งแรก (อ่าน NVS จาก stack ใน PSRAM) + ช่อง app เหลือ 736 B]] | tools / Tuya / PSRAM / size | ✅ ES3C28P + ws154 รหัสปลอม: list / status / reboot / clear ✓ · รหัสจริงยังไม่ได้ลองบน S3 |
+| T253 | [[#T253 smart_home (Tuya Cloud): env zigbee ล้นช่อง app + error ซ้ำ + error เก่าค้าง]] | build / size / tools / Tuya | ✅ บัญชีจริง (Singapore): list + เปิด/ปิดช่อง 2 ของสวิตช์จริง ทั้ง tool ตรงและผ่าน AI ✓ · host tests 4,893 (ลายเซ็นตรงตัวอย่าง Tuya) · บอร์ด: รหัสปลอม → ต่อ cloud / อ่าน error ได้, ประกาศ / ถอด tool ✓ · env zigbee เหลือ 160 B · ⚠ ยังไม่ได้ลองบัญชีจริง |
+| T252 | [[#T252 tool zigbee: สอง task อ่านคิว event เดียวกัน + ชื่อไทยไม่พอใน C6 + เซนเซอร์ที่หลับอ่านไม่ได้]] | tools / Zigbee / threads | 🔄 host tests 4,873 · บอร์ด: AI pair / stop_pair / list / rename ชื่อไทย / read · พูดเองเมื่อมีอุปกรณ์ใหม่ (จำลอง) / หมดเวลา / น้ำรั่ว (จำลอง) · ⚠ ยังไม่ได้ลองอุปกรณ์จริง |
+| T251 | [[#T251 AI บอกว่าเปิดโหมดแปลแล้ว แต่ไม่ได้เรียก live_translate]] | Live / tools | ✅ host tests 4,792 · บอร์ด `live said`: คำอ้าง → ล่ามเปิด, คำออก / 10 วิ หลังจบ → ไม่เปิด · ⚠ P4 ยังไม่ได้แก้ |
+| T250 | [[#T250 Spotpear 1.54: กด BOOT 2 ครั้งที่หน้าหลัก = เปิดหน้าต่างตั้งค่า]] | keys / UI | ✅ console `keys press` บนบอร์ด: กด 2 → หน้าต่างตั้งค่า, กด 1 → ปลุก · host tests 4,773 · ✅ ผู้ใช้กดปุ่มจริงแล้ว ใช้ได้ |
+| T249 | [[#T249 Zigbee บน C6 ไม่ต่อสาย: เฟิร์มแวร์ C6 ใหญ่เกินช่อง app ของบอร์ด]] | build / Zigbee / C6 / coex | 🔄 บอร์ด: ช่อง C6 1536 KB → ปิด BT · สร้างเครือข่ายได้ (HIGH เฉพาะ formation 1.4 วิ) · กลับเครือข่ายเดิมหลังรีบูต · AI 5/5 ขณะเปิดรับ (ค่าเริ่ม) · ⚠ ยังไม่ได้จับคู่อุปกรณ์จริง |
+| T248 | [[#T248 AI ไม่รู้ว่าจออยู่หน้าไหน + หน้าต่างตั้งค่าปุ่มเดียว + AI แก้การตั้งค่าได้ทุกส่วน]] | tools / UI | ✅ console บนบอร์ด: screen status / open / close, settings get / set / ปฏิเสธ · host tests 4,773 · ✅ ผู้ใช้กดปุ่มในหน้าต่างตั้งค่าจริงแล้ว ใช้ได้ |
+| T247 | [[#T247 Spotpear 1.54: ล่ามสั่ง "หยุดแปล" ไม่ได้ ปุ่ม BOOT ปิดแค่หน้าต่าง + วิทยุปลุก AI เอง]] | Live / keys / wake | ✅ `live heard` บนบอร์ด: "หยุดแป๊บ" / "ปิดโหมดแล้วไปภาษา" หยุดได้ · host tests 4,759 · ⚠ ปุ่ม 1 / 2 ครั้งยังไม่ได้กดจริง |
+| T246 | [[#T246 Spotpear 1.54: ระดับเสียง 20 % แทบไม่ได้ยิน 70–100 % ดังเท่ากัน]] | audio / volume | ✅ วัด gain บนบอร์ด: 100 / 70 / 50 / 20 % = 0 / −4.0 / −7.8 / −18.1 dB · ⚠ เพดานลำโพงวัดด้วยไมค์บอร์ดไม่ได้ — รอผู้ใช้ฟัง 100 % |
+| T245 | [[#T245 Spotpear 1.54: เปิดวิทยุแล้วผู้ช่วยไม่รับคำสั่ง คำปลุกไม่ทำงาน]] | audio / radio | ✅ วัดบนบอร์ด: ปลุกแล้ววิทยุเงียบ ไมค์ 0.93 → 0.014, ฟัง 10 วิ · รอผู้ใช้ลองพูดสั่งจริง · คำปลุกขณะวิทยุดัง = ฮาร์ดแวร์ไม่ไหว |
+| T244 | [[#T244 เพิ่มบอร์ด Spotpear 1.54 muma: สแกนแล้ว Flasher ไม่รู้จัก]] | board / Flasher | 🔄 แฟลชบอร์ดจริงแล้ว: บูต, ES8311, ไมค์, แบต ถูก · **ผู้ใช้: จอขึ้น สีปกติ, ปุ่ม BOOT ตามที่ออกแบบ, ปุ่มเปิดเครื่อง = สวิตช์ไฟฮาร์ดแวร์** · ไม่มีทัช (ตรงกับ xiaozhi) · SD 0x107 · ลำโพงยังไม่ได้ลอง · Flasher .exe 2.3.1 (48 tests) / .apk 2.2.2 / Studio |
+| T243 | [[#T243 Zigbee บน P4: build Zigbee stack 2.x เข้า Arduino (9 รอบ)]] | build / Zigbee | 🔄 ลงบอร์ดแล้ว: P4 Zigbee (6.8 MB, ช่อง app เดียว, ตรึง component เท่าสต็อก → Wi-Fi กลับมา) + C6 Wi-Fi + RCP (tool `wifi off` กัน P4 panic) · รอจัมเปอร์ JP1 ทดสอบ RCP |
 | T242 | [[#T242 จอหรี่เองในหน้าโหมดล่าม จดประชุม และหน้าอื่นๆ]] | UI / power save | ✅ ES3C28P: หน้าหลักหรี่, หน้าจดประชุมไม่หรี่ (log มีเวลา) · P4 / s3-mini / c3-mini build |
 | T241 | [[#T241 บันทึกประชุมซ้ำซ้อน ยาวติดกัน ดูบนจอไม่ได้ AI ลบไม่ได้ + ซับโหมดล่ามติดกัน]] | Live modes / UI | ✅ host tests 4,749 ผ่าน · ES3C28P: จด (`live heard`) → ไฟล์ 3 ย่อหน้าไม่ซ้ำ, หน้ารายการ / ข้อความ / ลบจากจอ, AI ลบ (ภาพหน้าจอ) · P4 build · ⚠ ยังไม่ได้ทดสอบด้วยเสียงพูดจริง |
 | T240 | [[#T240 แอป Android สแกน / แฟลช S3 / C3 ไม่ได้ — คำตอบของชุดคำสั่งหายบน USB ของมือถือ]] | Flasher (Android) | ✅ .apk 2.2.1 / แอปใหญ่ 2.2.4 / .exe 2.3.0 · unit tests 103 + .exe 47 ผ่าน · สแกนทีละคำสั่งบน Xmini-C3 + ES3C28P จริง (bridge) · ⚠ ยังไม่ได้ลองบนมือถือจริง |
@@ -189,6 +201,283 @@ P4 แฟลช + ภาพหน้าจอ (แจ้ง 51 + ข้าม 18
 
 **บทเรียน:** อย่าอ่านไฟล์ / ทำงานหนักใน `draw()` — `UiManager::frame` วาดทุกเฟรม · บน S3 ก้อนหน่วยความจำเล็กๆ จำนวนมาก (`std::string`) กิน RAM ภายในที่ TLS ต้องใช้
 ถึงข้อมูลจะอยู่ใน PSRAM ก็ตาม · ยังเหลือ: tool `market_anticipation` action `summary` ยังสร้าง 240 มุมมองพร้อมเหตุผลครั้งเดียวตอนผู้ใช้ถาม (ใช้เหตุผลนับหมวด "ทำไมไม่แจ้ง") → แก้ใน T219
+
+---
+
+## T254 smart_home บน S3: บอร์ดรีเซ็ตตอนเรียก Tuya ครั้งแรก (อ่าน NVS จาก stack ใน PSRAM) + ช่อง app เหลือ 736 B
+
+**วันที่:** 2026-11-30 · **บอร์ด:** ES3C28P (COM3) + Waveshare 1.54 `ws154` (COM9) · [[19-ESP32-P4-JC4880P443C#T254 — `smart_home` บนบอร์ด ESP32-S3 ทุกรุ่น (ผู้ใช้ 2026-11-30)]]
+
+| # | อาการ | สาเหตุ / แก้ |
+|---|---|---|
+| 1 | ES3C28P: `firmware.bin` 5,242,144 B จากช่อง 5,242,880 (เหลือ 736 B) | S3 build `src/` พร้อม C++ unwind table (`.eh_frame` ที่ pio ไม่นับ) → `build_src_flags` = no exceptions / unwind tables เหมือน P4 (T187) → 5,031,296 B |
+| 2 | ทั้งสองบอร์ด: `tool smart_home` ครั้งแรก → `rst:0xc (RTC_SW_CPU_RST)` · `assert failed: spi_flash_disable_interrupts_caches_and_other_cpu cache_utils.c:127 (esp_task_stack_is_sane_cache_disabled())` | task webTools ของ S3 ใช้ stack ใน PSRAM — `Preferences` (NVS = flash) ปิด cache ทั้งที่ stack ของ task อยู่ใน PSRAM → abort · P4 ไม่เป็น · แก้: `smarthome::begin()` ใน `setup()` โหลดรหัสเข้า RAM, `run()` ใช้สำเนาใน RAM เท่านั้น |
+
+**บทเรียน:** โค้ดที่รันใน task webTools (stack PSRAM) ห้ามอ่าน / เขียน flash (NVS, LittleFS) — เตรียมไว้ใน task ที่ stack อยู่ใน RAM ภายใน
+
+---
+
+## T253 smart_home (Tuya Cloud): env zigbee ล้นช่อง app + error ซ้ำ + error เก่าค้าง
+
+**วันที่:** 2026-11-29 · **บอร์ด:** P4 (JC4880P443C) · [[19-ESP32-P4-JC4880P443C#T253 — สวิตช์ Wi-Fi ของ Smart Life ให้ AI สั่ง: tool `smart_home` ผ่าน Tuya Cloud (ผู้ใช้ 2026-11-29)]]
+
+| # | อาการ | สาเหตุ / แก้ |
+|---|---|---|
+| 1 | env `esp32p4-r3-zigbee`: pio "SUCCESS" แต่ `firmware.bin` **6,568,528 B > ช่อง 6,553,600** (เกิน 14,928 B) — Smart Life เพิ่ม ~33 KB (โค้ดเอง ~13 KB ที่เหลือคือ template ของ ArduinoJson / std) | pio ไม่นับ `.eh_frame` (ดูขนาดไฟล์จริงเสมอ) · library ZigbeeC6 build ด้วย exception / unwind table (flags ของ src ไม่ครอบ lib) ~9 KB `.eh_frame` + 2.5 KB except table → `library.json` `build.flags` = `-fno-exceptions -fno-unwind-tables -fno-asynchronous-unwind-tables` (โค้ดไม่มี try/catch เหมือน src) · JSON ลง `String` แทน `std::string` (writer ของ String มีใน image แล้ว) · ตัดหมวด Tuya ที่สั่งเปิด/ปิดไม่ได้ออกจากตารางชื่อไทย → **6,553,440 B (เหลือ 160 B)** · P4 ปกติ 6,511,856 B (เหลือ ~41 KB) |
+| 2 | ไม่ใส่สำเนา CA ใหม่ | `WEB_ROOT_CA_PEM` เป็น `static const char[]` ใน header → ทุกไฟล์ที่ใช้มีสำเนาของตัวเอง ~10 KB → `webtools::rootCa()` คืนสำเนาของ WebTools.cpp (Tuya = DigiCert Global Root G2 ที่มีอยู่แล้ว) |
+| 3 (บอร์ด) | รหัสผิด: error "Tuya 2009 … / Tuya 2009 …" ซ้ำ 2 รอบ (2 คำขอ) | ขอ token ไม่ผ่าน = รายการทางที่สองก็ไม่ผ่าน → ไม่ลองต่อ |
+| 4 (บอร์ด) | `tuya clear` แล้ว `last_error` ของรหัสเก่ายังโชว์ | `clearKeys()` ล้าง error ด้วย |
+| 5 (ผู้ใช้) | iot.tuya.com > Devices > Link App Account: "Data centers inconsistency, App account cannot be linked" | เอกสารให้สร้างโปรเจคแบบ Western America ตามตาราง regions ของ tuya-home-assistant ที่เก่าแล้ว — บัญชีแอปที่ลงทะเบียนเป็นไทย**ย้ายไป Singapore Data Center ตั้งแต่ 2025-06-03** (ตารางของ Tuya เอง + หน้า privacy ของ Tuya) → เพิ่ม Singapore ในโปรเจค + เลือกมุมขวาบนก่อนเชื่อม · บอร์ด: region ค่าปกติ `sg` (เดิม `us`) + คำแนะนำใน error เป็น Singapore · รหัสปลอม + `sg` บนบอร์ด: TLS `openapi-sg.iotbing.com` ผ่าน (CA ตัวเดิม) ได้ 2009 ✓ · env zigbee 6,553,408 B |
+| 6 (ผู้ใช้) | Studio: `tuya set …` ได้ "unknown command - type help" | Studio ต่อ COM3 = บอร์ด S3 (4.9.23, ไม่มี Tuya) ไม่ใช่ P4 ที่ COM5 (มีบอร์ด Espressif 2 ตัวเสียบอยู่) → เลือก COM5 · Studio เคยโชว์ `tuya set` ทั้งบรรทัด (รวม secret) ใน log บนจอ → `send_console` ปิดเป็น `tuya set ***` เหมือน `set key` |
+| — | ทดสอบไม่มีรหัสจริง | รหัสปลอมรูปแบบถูก: บอร์ดต่อ TLS / เซ็น / อ่านคำตอบ Tuya ได้ (`2009 clientId is invalid`) · การเซ็นตรงตัวอย่าง 2 ตัวในเอกสาร Tuya (host test) |
+
+**บทเรียน:** ตาราง data center ของ Tuya เปลี่ยนได้ — ใช้ตารางของ Tuya เอง ไม่ใช่สำเนาใน GitHub · header ที่มี `static` array ใหญ่ (CA) = สำเนาต่อไฟล์ · library ใน `lib_extra_dirs` ไม่ได้ `build_src_flags` — ใส่ใน `library.json`
+
+---
+
+## T252 tool zigbee: สอง task อ่านคิว event เดียวกัน + ชื่อไทยไม่พอใน C6 + เซนเซอร์ที่หลับอ่านไม่ได้
+
+**วันที่:** 2026-11-29 · **บอร์ด:** P4 (JC4880P443C) + C6 (firmware-c6-zigbee) · [[19-ESP32-P4-JC4880P443C#T252 — ให้ AI จับคู่และสั่งอุปกรณ์ Zigbee: tool `zigbee` (ทดลอง, ผู้ใช้ 2026-11-29)]]
+
+| # | ปัญหา (ก่อนเขียน / ระหว่างทดสอบ) | แก้ |
+|---|---|---|
+| 1 | tool ของ AI รันใน agent task แต่ `zigbee::loop()` (Arduino loop task) ก็อ่านคิว event ของ C6 → ตัวหนึ่งอาจกินคำตอบ (`rsp`) ที่อีกตัวรออยู่ | mutex ตัวเดียว: คนที่ถือ (loop / console / tool) อ่าน event ทั้งหมดผ่าน `handle()` ที่อัปเดต cache · loop ใช้ try-lock (ข้ามรอบตอน tool ถืออยู่) · ข้อความให้ AI พูดไปทางคิวแยก (`takeNotice`) ที่ agent task อ่าน — `announce()` แตะจาก task เดียว |
+| 2 | ชื่ออุปกรณ์ใน C6 มีแค่ 31 ไบต์ = ไทย 10 ตัว ("ปลั๊กพัดลมห้องนั่งเล่น" 66 ไบต์) และตัดกลางตัวอักษร UTF-8 ได้ | ชื่อจริงเก็บฝั่ง P4 (NVS `zigbee`, ≤ 96 ไบต์) · C6 ได้ฉบับตัดตรงขอบตัวอักษร (`utf8Cut`) ไว้ให้ console |
+| 3 | เซนเซอร์ใช้ถ่าน (sleepy end device) ไม่ตอบ read ตอนผู้ใช้ถาม | P4 เก็บค่าล่าสุดทุก attribute ที่รายงานมา → `read` ของเซนเซอร์ตอบจาก cache · อ่านใหม่เฉพาะไฟ / ปลั๊ก |
+| 4 (บอร์ด) | ไม่มีอุปกรณ์จริงให้ทดสอบการจับคู่ / แจ้งเตือน | console `zigbee inject <json>` ป้อน event ปลอมเข้า `handle()` ทางเดียวกับของ C6 + `zigbee forget` ล้างชื่อหลังทดสอบ |
+| 5 (บอร์ด) | สั่งอุปกรณ์ที่ C6 ไม่รู้จัก → AI ได้ error ดิบ "unknown device" | แปลเป็น "เครือข่ายไม่มีอุปกรณ์นี้แล้ว — รีเซ็ตแล้ว pair ใหม่" · `remove` ของที่ C6 ไม่มีแล้ว = ลืมฝั่ง P4 ด้วย |
+| 6 (บอร์ด) | แจ้งเตือนน้ำรั่ว: รอบแรก model จบตาโดยไม่พูด | ตัวถามซ้ำของ announce (T110) ทำงาน → พูดรอบสอง (ไม่ต้องแก้) |
+| — | image env zigbee 6,536,416 B จากช่อง 6,553,600 | เหลือ ~17 KB — ดู `firmware.bin` ทุกครั้งที่เพิ่ม (pio ไม่นับ `.eh_frame`) |
+
+**บทเรียน:** ทดสอบทางของ event ได้โดยไม่ต้องมีอุปกรณ์ ถ้าป้อน event เข้าตัวจัดการตัวเดียวกับของจริง · ชื่อภาษาไทยต้องคิดเป็นไบต์ (×3)
+
+---
+
+## T251 AI บอกว่าเปิดโหมดแปลแล้ว แต่ไม่ได้เรียก live_translate
+
+**วันที่:** 2026-11-29 · **บอร์ด:** Spotpear 1.54 muma (log ผู้ใช้) — แก้ใน `src/` (S3 ทุกรุ่น) · [[11-Data-Tools-and-Cards]]
+
+**ผู้ใช้:** AI ยังทำงานมั่วๆ เปิดโหมดแปลภาษาได้บ้างไม่ได้บ้าง (+ log จาก Studio)
+
+**log:** ครั้งแรก "เปิดโหมดแปลภาษา" → `use_tool live_translate {"target":"en"}` → ล่ามเปิด ✓ · พูด "หยุดแป๊บ" → ออก ✓ (session ผู้ช่วยต่อแบบ resumed)
+· ครั้งที่สอง ได้ยินเป็น **"แอดมินเพจภาษา"** → AI ตอบ "ฉันเปิดโหมดแปลภาษาไทยเป็นภาษาอังกฤษให้แล้วนะคะ…" **ไม่มี `[Tool]`, ไม่มี `[Live] interpreter on`**
+→ "สวัสดี วันนี้เป็นไงบ้าง" ไปถึงผู้ช่วย (ตอบเอง ไม่แปล)
+
+**สาเหตุ:** โมเดลพูดคำเดิมที่เคยพูดหลังเรียก tool จริงเมื่อนาทีก่อน (อยู่ใน context ของ session ที่ resume) โดยไม่เรียก tool — บอร์ดไม่มีอะไรตรวจ
+
+**ทำ:** `livelang::claimsInterpreterOn()` (คำอ้าง + ภาษาที่เอ่ย, host tested 15 แบบ) · `AgentController::checkInterpreterClaim()` ใน `onTurnComplete`:
+อ้างว่าเปิดแล้วแต่ล่ามไม่ได้เปิด / ไม่ได้รอเปิด → `startTranslate()` เองด้วยภาษานั้น (ไม่เอ่ย = คู่ล่าสุด / th → en) — เริ่มหลังพูดจบเหมือนเรียก tool ·
+ไม่นับ 10 วิ หลังล่ามจบ · ข้อความตอนออกจากล่ามบอก AI ว่าต้องเรียก tool ใหม่ทุกครั้ง · console `live said <ข้อความ>` ·
+**P4 (`firmware-p4/src/agent/`) มีโค้ดล่ามชุดเดียวกันแยกไฟล์ — ยังไม่ได้แก้** (อีก session กำลังทำงาน Zigbee บน P4)
+
+**ผล:** host tests 4,792 / 0 (+19 `claimsInterpreterOn`) · Spotpear (console): `live said ฉันออกจากโหมดแปลภาษาให้เรียบร้อยแล้วนะคะ` → ไม่ทำอะไร ✓ ·
+`live said ฉันเปิดโหมดแปลภาษาไทยเป็นภาษาอังกฤษให้แล้วนะคะ…` → `starting it (th -> en)` → `interpreter on: th -> en` + session แปลพร้อม ✓ · `live stop` แล้วป้อนคำอ้างซ้ำภายใน 10 วิ → ไม่เปิด ✓ ·
+ข้อความตอนออก 203 → 386 B · build sp154 / esp32s3 / es3c35p / jc3248w535 / ws154 / watcher ·
+หมายเหตุ: ตอนทดสอบไมค์ของบอร์ดถูกปิดอยู่ (`mic_muted: true` — กด BOOT ค้าง 1.5 วิ ที่หน้าหลัก = เปิด/ปิดไมค์) → ล่ามส่งเสียงขึ้น 0 B/s ·
+**ยังไม่ได้: สั่งด้วยเสียงจริง, P4**
+
+---
+
+## T250 Spotpear 1.54: กด BOOT 2 ครั้งที่หน้าหลัก = เปิดหน้าต่างตั้งค่า
+
+**วันที่:** 2026-11-29 · **บอร์ด:** Spotpear 1.54 muma (ไม่มีทัช) · [[29-Spotpear-S3-LCD-1.54-muma]]
+
+**ผู้ใช้:** ทดสอบแล้ว ปุ่มในหน้าต่างตั้งค่า (T248) ใช้ได้ — เพิ่ม: ที่หน้าหลักกด BOOT สั้น 2 ครั้ง = เปิดหน้าการตั้งค่า (เดิมเปิดได้ด้วยเสียงอย่างเดียว)
+
+**ทำ:** `sp154Keys()` — ที่หน้าหลักกด 1 ครั้งจะรอ 0.4 วิ (`pendingHome`) แบบเดียวกับในหน้าต่างตั้งค่า / ล่าม: มีครั้งที่สอง = `gUi.push(&gKeySettings)`,
+ไม่มี = `agent.uiTap()` (คุย / หยุด / ปลุก เหมือนเดิม) · **ไม่รอ** ตอนนาฬิกาปลุก / เตือนดัง (`AgentController::ringing()` ใหม่) หรือ AI กำลังพูด
+(`AVATAR_SPEAKING`) — กดแล้วหยุดทันที ไม่งั้นกดรัว 2 ครั้งเพื่อปิดเสียงปลุกจะได้หน้าต่างตั้งค่าแทนและเสียงยังดัง · `describeBoard` ของ sp154 บอก AI เรื่องปุ่มนี้ ·
+console `keys press [1-3]` = กด BOOT สั้นแทนมือ (ห่างกัน 0.15 วิ) ใช้ทดสอบ
+
+**ผล:** บอร์ดจริง: `keys press 2` → `[Keys] home: two presses - the settings window` + tool `screen` status = settings window ✓ · ในหน้าต่าง `keys press 1` →
+รายการถัดไป (เสียงวิทยุ → เสียงผู้ช่วย) ✓ · หน้าหลักตอนหลับ `keys press 1` → `[Agent] Waking up (touch)` ✓ · host tests 4,773 / 0 · build sp154 ·
+**ยังไม่ได้: กดปุ่มจริงที่หน้าหลัก** (ผู้ใช้)
+
+---
+
+## T249 Zigbee บน C6 ไม่ต่อสาย: เฟิร์มแวร์ C6 ใหญ่เกินช่อง app ของบอร์ด
+
+**วันที่:** 2026-11-28 · **บอร์ด:** P4 (JC4880P443C) + C6 ของบอร์ด · [[19-ESP32-P4-JC4880P443C#T249 — Zigbee โดยไม่ต้องต่อสาย: coordinator อยู่บน C6, P4 สั่งผ่าน SDIO เดิม (ทดลอง, ผู้ใช้ 2026-11-28)]]
+
+| รอบ | อาการ | สาเหตุ / แก้ |
+|---|---|---|
+| 1 | build `firmware-c6-zigbee` ผ่าน 1,577,968 B "80% ของ 1,966,080" แต่ `p4_c6_update.py` ล้มที่ **1,572,864 B** พอดี: `HOSTEDPUT ERR the C6 refused the data` | ช่อง app ของ C6 บนบอร์ด = **1536 KB** (ตารางจากโรงงาน — อัปเดตได้แค่ app) ไม่ใช่ 1920 KB ของ `partitions.esp32c6.csv` ใน ESP-Hosted 2.12.13 ที่ build ใช้ตรวจขนาด (ตัวเลข 1920 KB ที่จดไว้ใน T243 ผิด) · ช่องที่ใช้งานอยู่ไม่ถูกแตะ — C6 ยังรันเฟิร์มแวร์เดิม · แก้: `partitions_c6_board.csv` (ช่อง 1536 KB) ให้ build ตรวจขนาดจริง + **ปิด Bluetooth บน C6** (P4 ทั้งสองเฟิร์มแวร์ไม่ใช้ BLE ผ่าน C6; ได้ RAM คืนให้ Zigbee และวิทยุแบ่งกันแค่ Wi-Fi + 802.15.4) |
+| — | เลขงานชน: อีก session commit T245–T248 (Spotpear) ระหว่างทำ | งานนี้ใช้ **T249** |
+| 2 | build ไม่มี Bluetooth: `esp_bt.h: No such file` / `#error CONFIG_ESP_HOSTED_CP_BT is enabled but CONFIG_BT_ENABLED ... not enabled` | ESP-Hosted มีสวิตช์ของตัวเอง → `CONFIG_ESP_HOSTED_CP_BT=n` ด้วย · ค่าใหม่ใน `sdkconfig.zigbee` ไม่มีผลกับ `sdkconfig.esp32c6-zigbee` ที่สร้างไว้แล้ว (ค่าเดิมชนะ) → ลบไฟล์นั้นให้สร้างใหม่ · ✅ 1,317,168 B (84% ของ 1536 KB) |
+| 3 (บอร์ด) | link ใช้ได้ แต่สถานะ "started, formed:false" นาน + ตัวกันบูตวนนับขึ้นเอง | ไม่ใช่ Zigbee: **สคริปต์ทดสอบเปิด COM5 ด้วย `serial.Serial('COM5', ...)` = ยก DTR/RTS → P4 รีเซ็ต (`reset_reason USB`) → P4 รีเซ็ต C6** ทุกครั้ง (boardcon.py ปิด dtr/rts ไว้ ไม่รีเซ็ต) → เปิดพอร์ตแบบ boardcon · ตัวกันบูตวนนับเฉพาะ C6 ที่ดับด้วย panic / watchdog (`esp_reset_reason()`) |
+| 4 (บอร์ด) | หลัง `zigbee reset` เครือข่ายใหม่ไม่ขึ้น 5 นาที: `BDB Device Start 0` แล้วเงียบ · สั่ง formation ซ้ำ = `EZB_ERR_BUSY` (9) · `ezb_bdb_cancel_formation` ไม่ช่วย · ปิด Wi-Fi ภายหลังก็ไม่หลุด | วิทยุตัวเดียว: ค่าเริ่มของ IDF ให้ 802.15.4 ตอนฟัง (`idle`) ต่ำสุด (`IEEE802154_IDLE`) → Wi-Fi ที่ต่ออยู่ (P4 ตั้ง `setSleep(false)`) ได้วิทยุตลอด scan ของ formation ไม่จบ (ครั้งแรกที่สร้างได้ = ฟลุก) · MIDDLE ยังค้าง → **HIGH เฉพาะช่วง formation** (`esp_ieee802154_set_coex_config`) = ✅ 1.4 วินาที · + scan 138 ms ต่อช่อง + ตัวเฝ้า 60 วินาที |
+| 5 (บอร์ด) | ยกความสำคัญตอนเปิดรับอุปกรณ์ (HIGH / MIDDLE / LOW ลองทั้ง 3) → AI ตอบได้ 1 ครั้งแล้ว `Read error` / `No data for 45 s` ต่อ Gemini ใหม่ไม่ได้จนปิดรับ | ช่วงเปิดรับยาวเป็นนาที วิทยุที่ถูกยกระดับตัด Wi-Fi ของ P4 → ใช้ค่าเริ่มตลอด (AI ตอบ 5/5 ทั้งตอนปิด / เปิดรับ) · ⚠ การจับคู่อุปกรณ์จริงด้วยค่าเริ่มยังไม่ได้ลอง |
+| 6 (บอร์ด) | ลองให้ C6 รีสตาร์ตเอง (คำสั่งทดสอบ) | P4 รีสตาร์ตตาม (`reset_reason restart`, ไม่ crash) = เหมือน `reboot` → เอาคำสั่งออก |
+
+**บทเรียน:** ช่องของ C6 ต้องดูจากบอร์ดจริง ไม่ใช่ตารางของ component · วิทยุ 2.4 GHz ตัวเดียว: ยก 802.15.4 ได้แค่ช่วงสั้น ·
+สคริปต์ serial ของ P4 ต้องเปิดพอร์ตแบบ dtr / rts ปิด (ไม่งั้นทุกการวัดคือบอร์ดที่เพิ่งบูต)
+
+---
+
+## T248 AI ไม่รู้ว่าจออยู่หน้าไหน + หน้าต่างตั้งค่าปุ่มเดียว + AI แก้การตั้งค่าได้ทุกส่วน
+
+**วันที่:** 2026-11-28 · **บอร์ด:** Spotpear 1.54 muma (ไม่มีทัช) + ทุกบอร์ด S3 (tools) · [[29-Spotpear-S3-LCD-1.54-muma]] · [[20-Tool-Command-Reference]]
+
+**ผู้ใช้:** (1) บางทีสั่งปิดหน้าต่าง AI บอกปิดแล้วแต่ยังไม่ปิด — ให้ AI รู้ว่าจออยู่หน้าไหน (2) คำสั่งเปิดหน้าต่างตั้งค่า แล้วใช้ปุ่ม BOOT ปรับแบบ C3
+(ปุ่มเดียว เมนูใหม่ที่ง่าย) และสั่ง AI ปรับได้ด้วย (3) ตรวจว่า AI ตรวจ / แก้การตั้งค่าได้ทุกส่วน ยกเว้น API key / รหัส Wi-Fi
+
+**เดิม:** AI ไม่มี tool เรื่องหน้าจอเลย (มีแค่ `rest_screen`, `stop_radio` ปิดหน้าวิทยุ) · การตั้งค่าที่ AI แก้ได้: โปรไฟล์ / เสียง / นิสัย / เพศ / ชื่อ / สีตา, เสียงวิทยุ,
+ความสว่าง, ไมค์ / เวลาหลับ / หน้านาฬิกา / ความสว่างตอนหรี่, ไฟ LED — **แก้ไม่ได้:** เสียงผู้ช่วย, โมเดล, thinking, ภาษา, ธีมนาฬิกา / สี, หน้าหลัก,
+แบต, เมือง, หมุนจอ, invert, consolidate, Google Search, คำปลุก / โหมด / เกณฑ์, finance / water · เมนู S3 ใช้ทัชอย่างเดียว (ไม่มี `NavKey` แบบ C3)
+
+**ทำ:** tools กล่อง (boxed) `screen` (status / close / open settings | radio | language) + `settings` (get / set) → `DeviceOps` → `AgentController::UiHooks`
+(main.cpp) · `screenName()` จาก `gScreenTop` ที่ UI task ตั้งทุกรอบ · `settings set` ผ่าน `handleSet` + `settingProblem()` (ปฏิเสธ ssid / pass / key / touch,
+ตัวเลข, 1/0, ภาษา / wake / facetheme) · `get_device_status` มี `screen` · `mute_microphone` บอกวิธีเปิดคืนตามบอร์ด (`micOnHint`) ·
+`KeySettingsScreen` (14 รายการ) + `sp154Keys`: กด 1 รอ 0.4 วิ = ถัดไป, กด 2 = เปลี่ยน, ค้าง = ออก · ขนาด declaration +280 B (host test budget 18,400)
+
+**บั๊กระหว่างทาง:** `settings get` ชื่อผู้ช่วย / ผู้ใช้ / โปรไฟล์เป็นตัวเพี้ยน — `const SettingsData s` เป็นสำเนาในฟังก์ชัน, `v["agent"] = s.agentName`
+(`const char[N]`) ArduinoJson 7 เก็บแบบ pointer เหมือน string literal → หลังคืนค่า pointer ชี้ stack ที่หายไป → `(const char*)` ให้มันคัดลอก
+
+**ผล:** บอร์ดจริง (console `tool`): status → "home face" · open settings → หน้าต่าง + `settings_item` / `settings_value` · close → หน้าหลัก ·
+close ซ้ำ → "already showing" · get ชื่อถูก · set brightness 60 / "80" (ตัวเลขหรือข้อความ) → saved + ค่าใหม่ · ปฏิเสธ key / volume "สูง" / search "เปิด" ·
+host tests 4,773 (+ `screen_and_settings_tools`) · build sp154 / esp32s3 / ws154 / watcher / jc3248w535 · **ยังไม่ได้: กดปุ่มในหน้าต่างจริง, สั่งด้วยเสียงจริง**
+
+---
+
+## T247 Spotpear 1.54: ล่ามสั่ง "หยุดแปล" ไม่ได้ ปุ่ม BOOT ปิดแค่หน้าต่าง + วิทยุปลุก AI เอง
+
+**วันที่:** 2026-11-28 · **บอร์ด:** Spotpear 1.54 muma (ไม่มีทัช) · [[29-Spotpear-S3-LCD-1.54-muma]]
+
+**อาการ (ผู้ใช้ + log จาก Studio):**
+1. ระดับเสียง T246 ใช้ได้ แต่ "หลุด AI ตอบวิทยุ 1 ครั้ง": `[Wake] heard "wn9_hiesp" (… เสียงแตก 7912 sample)` + `ปลุกด้วยคำปลุก ขณะวิทยุเล่น` → AI ได้ยิน
+   "cảm đi." ตอบ "ฟังไม่เข้าใจ"
+2. ล่าม: พูด "หยุดแปล" → `heard: หยุดแป๊บ` / `said: Hold on a second.` · "ปิดโหมดแล้วไปภาษา" / "Turn off the mode" — ไม่ตรงคำหยุด
+3. กด BOOT 1 ครั้ง → กลับหน้าหลัก (หน้าต่างล่ามเป็น screen บน stack: กดสั้น = `gUi.pop()`) แต่ล่ามยังแปลต่อ
+
+**ผู้ใช้กำหนดปุ่มใหม่:** ล่ามทำงาน: 1 ครั้ง = สลับภาษา, 2 ครั้งติดกัน = หยุดแปล กลับเป็น AI ปกติรับคำสั่ง · หยุดแล้วหน้าต่างยังเปิด: 1 ครั้ง =
+กลับหน้าหลัก + ปิดโหมดล่าม
+
+**แก้:** `sp154Keys` — `SpKeyEvent{key, at}` (เวลาปล่อยปุ่มจาก interrupt) ตัดสินกด 2 ครั้งด้วยเวลาจริง ≤ 450 ms (ไม่ใช่ตอน UI task มาดู) ·
+กดครั้งเดียวในโหมดล่ามรอ 450 ms ก่อนสลับ (`UiLiveCmd::Swap`) · 2 ครั้ง = `UiLiveCmd::Stop` + `gLangUi.autoOpened = false` (หน้าต่างไม่ปิดตาม) ·
+หน้าต่างภาษาบนสุด + ไม่มีโหมด (หรือรอเริ่ม) = `popToRoot` (+ Stop) · โหมดจดประชุมไม่เปลี่ยน (กดแล้วย้อนกลับ ประชุมยังจดต่อ) ·
+คำหยุด: `stopWord` เพิ่ม "ปิดโหมดแปล/ล่าม/ภาษา/การแปล", "ปิดโหมดแล้วไปภาษา", "turnoffthemode"… · `stopWordAlone` ("หยุดแป๊บ" ฯลฯ ทั้งท่อนเท่านั้น) ·
+`AGENT_NO_WAKE_WORD_OVER_RADIO` (sp154) ทิ้งคำปลุกขณะเปิดวิทยุ · รุ่นไม่มีทัช: ปุ่มบนจอ "กด1 สลับ" / "กด2 หยุด" (`LangScreen::keyHints`), ข้อความ
+บนหน้าหลัก + คำแนะนำที่ AI พูดตอนเริ่มล่ามบอกปุ่ม BOOT (`AgentController::interpHowTo`)
+
+**ผล:** host tests 4,759 checks · บนบอร์ด: `live heard หยุดแป๊บ` → `interpreter off (ผู้ใช้สั่งหยุด)` · `live heard ปิดโหมดแล้วไปภาษา` → หยุด ·
+ภาพหน้าจอปุ่ม (ครั้งแรก "กด 1: ส…" ตัดคำ → "กด1 สลับ") · **ยังไม่ได้กดปุ่ม 1 / 2 ครั้งจริง** · วิทยุ + คำปลุกยังไม่ได้ลองซ้ำ
+
+---
+
+## T246 Spotpear 1.54: ระดับเสียง 20 % แทบไม่ได้ยิน 70–100 % ดังเท่ากัน
+
+**วันที่:** 2026-11-28 · **บอร์ด:** Spotpear 1.54 muma (COM10) · [[29-Spotpear-S3-LCD-1.54-muma]]
+
+**อาการ (ผู้ใช้):** 20 % ต้องเอาหูแนบลำโพง · 50 % ได้ยินเบาๆ ที่ 30 ซม. · 70–100 % ดังเท่า 70 % — "ตรวจภาคขยายเสียงแล้วปรับจูนใหม่"
+
+**สาเหตุ (โค้ด ไม่ใช่แอมป์):** (1) `ES8311::volumeReg` = `p × 256 / 100 − 1` → ทะเบียน 0x32 ทีละ 0.5 dB จาก −95 ถึง +32 dB: 20 % = −70.5 dB, 50 % = −32 dB,
+75 % = 0 dB, เกินนั้นคือ gain ดิจิทัล (เพลงเต็มสเกล clip) (2) วิทยุเป็น gain ในซอฟต์แวร์ **"relative to the codec volume, never above it"** → aivolume 70 (−6.5 dB)
+= เพดานของวิทยุ: วิทยุ 70 / 80 / 90 / 100 ออกเท่ากัน
+
+**ตรวจแอมป์:** console `reg 16 00` (PGA 0 dB) + `reg 17 9F` + `reg 32 XX` + `radiotone` + `recref` (ไมค์ดิบ + DAC loopback 16 kHz) → `volsweep.py`
+(RMS / Goertzel / THD ไม่ใช้ numpy) · DAC sweep −26 → +6 dB (สัญญาณ −32 dBFS): เส้นตรงทุกขั้น THD 1–5 % · amplitude sweep ที่ DAC 0 dB: อิ่มที่ −25 dBFS
+แต่**ที่ระดับไมค์เท่ากันทุกความถี่** (400 / 1000 / 2500 Hz fund ~0.0155) → ไมค์อิ่ม (ชิดลำโพง) ไม่ใช่แอมป์ → เพดานจริงของลำโพงวัดด้วยบอร์ดเองไม่ได้
+
+**แก้ (`BOARD_SP154` → `AUDIO_SOFT_VOLUME`):** codec ค้างที่ `AUDIO_SOFT_VOLUME_FULL_DB` −4 dB (`ES8311::setVolumeDb`), เสียงผู้ช่วย (`_voiceGain`
+ใน `outLoop`) กับวิทยุ (`_radioVolume`) เป็น gain แยกกันบนเส้น `(p/100)^1.3` · `echoVolume()` คงที่ (loopback มี gain อยู่แล้ว — ไม่ scale AEC) · บอร์ดอื่นไม่เปลี่ยน
+
+**ผล (DAC loopback บนบอร์ด, radiotone 16000):** 100 % 0 dB · 70 % −4.0 · 50 % −7.8 · 20 % −18.1 dB (ตรงสูตร) · reg 0x32 = 0xB7 · ตั้งค่าผู้ใช้คืนแล้ว
+(volume 50, aivolume 70, micgain 5; reg 16 / 17 กลับเป็น 05 / C8 หลังบูต) · **ยังไม่ได้ฟังด้วยหู** — 100 % แตกไหม ผู้ใช้ตัดสิน ·
+บอร์ด ES8311 อื่น (ES3C28P / ES3C35P / Waveshare / Watcher) ยังใช้เส้นเดิม + เพดานเดิม
+
+---
+
+## T245 Spotpear 1.54: เปิดวิทยุแล้วผู้ช่วยไม่รับคำสั่ง คำปลุกไม่ทำงาน
+
+**วันที่:** 2026-11-28 · **บอร์ด:** Spotpear 1.54 muma (ไม่มีทัช, COM10) · [[29-Spotpear-S3-LCD-1.54-muma]]
+
+**อาการ (ผู้ใช้):** ไม่มีทัช = คุมเครื่องเล่นด้วยมือไม่ได้ ต้องสั่ง AI · สั่งเปิดวิทยุได้ แต่หลังจากนั้นคำปลุกไม่ทำงาน · กด BOOT → กลับหน้าหลัก (AI หลับ) · กดอีกครั้ง →
+AI ตื่น วิทยุหรี่ แต่ไม่รับคำสั่ง และพูดแล้วไม่มีคลื่นเสียงขึ้น
+
+**วัด (console `audio` / `wake`):** วิทยุเสียง 70 → ไมค์ raw **0.93** (clip) กับสัญญาณอ้างอิง (DAC loopback) 0.16–0.48 · ปลุกแล้ววิทยุหรี่ 12 % → อ้างอิง 0.019
+แต่ไมค์ยัง **0.58** · คนพูดในห้อง (ตอนบูต) ดังสุด **0.042** → ลำโพงชิดไมค์ในกล่องเล็ก เสียงวิทยุเข้าไมค์ ~30 เท่า (+30 dB) ของสัญญาณอ้างอิง ·
+`AgentMic`: ตอนเปิดวิทยุ ก้อนที่ AEC บอกว่า clip ไม่นับเป็นเสียงพูด (`echoUnreliable` — กันวิทยุไหลไปให้ AI บน ES3C28P) = ตื่นแต่ทิ้งเสียงผู้ใช้ทุกก้อน →
+6 วิ ไม่มีเสียงพูด → หลับกลับไปฟังวิทยุ
+
+**แก้ (เฉพาะ `BOARD_SP154`, `AppConfig.h`):** `RADIO_DUCK_GAIN 0` = วิทยุเงียบสนิทขณะผู้ช่วยตื่น · `RADIO_RESUME_MS 10000` (ปลุกด้วย BOOT แล้ว session พร้อมใน
+~2 วิ เดิมหลับที่ 6 วิ ทั้งที่ยังไม่ได้พูด) · BOOT กดสั้นบนหน้าเครื่องเล่นของรุ่นไม่มีทัช = `uiTap` (ปลุก / ฟัง) แทนย้อนกลับ
+
+**ผล:** ปลุกขณะวิทยุดัง → วิทยุ 0, ไมค์ 0.014 ใน 3 วิ, session พร้อม 2 วิ หลังกด, ไม่พูด → หลับ + วิทยุกลับมาที่ 10 วิ · ยังไม่ได้ลองพูดสั่งจริง (ผู้ใช้) ·
+**คำปลุกขณะวิทยุดัง = ทำไม่ได้บนบอร์ดนี้** (ไมค์ clip ก่อนถึง AEC) — ใช้ BOOT
+
+---
+
+## T244 เพิ่มบอร์ด Spotpear 1.54 muma: สแกนแล้ว Flasher ไม่รู้จัก
+
+**วันที่:** 2026-11-28 · **บอร์ด:** Spotpear ESP32-S3-LCD-1.54 "muma-a" (COM10) · [[29-Spotpear-S3-LCD-1.54-muma]]
+
+**อาการ:** สแกนด้วย ESP32-AI Flasher 2.3.0: "เฟิร์มแวร์ในบอร์ด: xiaozhi 2.4.2 · บอร์ด sp-esp32-s3-1.54-muma-a" + "⚠ ขาและชิปบนบอร์ดไม่ตรงกับบอร์ดที่รองรับ"
+· I2C เจอแค่ 0x18 ที่ SDA 15 / SCL 14
+
+**หาขา:** ไม่มี "muma-a" ใน xiaozhi-esp32 — ใช้ `main/boards/spotpear/sp-esp32-s3-1.54-muma` (config.h + .cc) + wiki ของ Spotpear (SD) แล้วเทียบกับสแกน:
+pull-up 6 / 7 / 11 = บัสทัช + RST, 13 / 17 / 18 / 21 = SD, 41 = ขาชาร์จ, 42 = ไฟจอ active LOW · pull-down 3 = ล็อกไฟ, 10 = ASDOUT, 46 = แอมป์ ·
+ไม่มี pull 2 / 4 / 5 / 47 = สาย SPI จอ, 8 / 9 / 16 / 45 = I2S — **ตรงหมด** · log บูตของ XiaoZhi: "CST816D not found, running in non-touch mode" = รุ่นไม่มีทัช
+
+**ทำ:** env `sp154` (`BOARD_SP154`, UI 240×240 ของ Waveshare) — `LGFX_SP154.hpp` (mode 0, init แบบ esp_lcd + VCOMS 38h, ไฟจอกลับขั้ว), ES8311 ทางเดียวกับ
+ES3C28P, ทัชบน `Wire1` ไม่ตอบ = ไม่อ่าน (`pollIfSilent = false`), ปุ่ม BOOT ปุ่มเดียว + ปิดเครื่อง (ล็อกไฟ 3), `BAT_CHARGE_ACTIVE HIGH`, SD 1-bit ·
+ข้อความ "ยังไม่ได้ตั้งค่า" ของเครื่องไม่มีทัช = ใช้ Studio / แอปแฟลช (เดิม "แตะไอคอนเฟือง" — แตะไม่ได้) · Flasher / Studio รู้จักบอร์ด
+
+**ปัญหาที่เจอระหว่างทาง:**
+- **pull-up ชนกัน:** บอร์ดนี้มี 41 / 42 ดึงขึ้น (ขาชาร์จ / ไฟจอ) = คู่ขา I2C ของ XH-S3E-AI และ Waveshare 1.54 → Studio / Flasher เดิมจะถามว่า "XH-S3E-AI หรือ
+  Waveshare" — **เลือก Waveshare = แฟลชผิดบอร์ด** · แก้: ลายเซ็น pull-up 3 ขา 11 / 7 / 21 เป็นแบบ strong ชนะคู่ขา (เทียบสแกนจริงของทั้งสองบอร์ด: Waveshare ขา 7
+  ถูกดึงลง) + ลายเซ็นชิป ES8311 ที่ 15 / 14 ตรวจก่อนลบ flash
+- **esptool ของ pio ต้องรันด้วย Python ของ pio** (`~/.platformio/penv/Scripts/python.exe`) — Python ระบบไม่มี `rich_click`
+- บัสทัชที่ไม่มีชิป: Arduino I2C-ng log `ESP_ERR_INVALID_STATE` ทุกครั้งที่ถาม (= NACK) → ถามแค่ 2 ครั้งตอนบูต แล้วไม่แตะบัสอีก
+
+**ผลบนบอร์ดจริง:** สำรอง XiaoZhi ทั้ง 16 MB แล้วแฟลช · บูตครบ, ES8311 id 0x83, echo reference เปิด, ไมค์มีสัญญาณ (`audio` L 0.013), คำปลุกพร้อม,
+แบต 4,076 mV + ชาร์จ 1 ตอนเสียบ USB · **ผู้ใช้ดูจอจริง: "จอขึ้นแล้ว สีปกติ"** · SD: `send_op_cond` 0x107 (ไม่มีการ์ด?) · ยังไม่ได้ฟังลำโพง / กดปุ่ม ·
+ยังไม่ได้ใส่ Wi-Fi + API key
+
+---
+
+## T243 Zigbee บน P4: build Zigbee stack 2.x เข้า Arduino (9 รอบ)
+
+**วันที่:** 2026-11-28 · **บอร์ด:** P4 (JC4880P443C) — build เท่านั้น ยังไม่ลงบอร์ด · [[19-ESP32-P4-JC4880P443C#T243 — Zigbee 3.0 coordinator บน P4 (ทดลอง, ผู้ใช้ 2026-11-28)]]
+
+**โจทย์:** Arduino libs ของ P4 ไม่มี Zigbee stack · esp-zigbee-lib 2.x รองรับ P4 (host + RCP ทาง UART) แต่เป็น component ของ ESP-IDF
+
+| รอบ | อาการ | สาเหตุ / แก้ |
+|---|---|---|
+| 1 | `MSys/Mingw is not supported` แล้วล้ม | สั่ง `pio run` จาก Git Bash — เครื่องมือของ IDF (lib build) ไม่รับ MSYS → สั่งจาก **PowerShell** |
+| 2–3 | build ผ่าน แต่ไม่มี Zigbee ใน libs | `custom_component_add` ข้ามชื่อที่มีอยู่แล้ว: `idf_component.yml` ของ Arduino ระบุ esp-zigbee-lib 1.6.8 + esp-zboss-lib 1.6.4 แบบ `target not in [..., esp32p4]` → ต้อง `custom_component_remove` ก่อน · และ libs คอมไพล์ใหม่เฉพาะเมื่อ **`custom_sdkconfig` เปลี่ยน** (hash อยู่บรรทัดแรกของ `sdkconfig.defaults`) — แก้แค่ remove/add ไม่ build ใหม่ → ลบ `sdkconfig.defaults` |
+| 4 | `esp_zigbee_core.h: No such file` | เปิด `CONFIG_ZB_ENABLED` แล้ว lib build คอมไพล์ Arduino Zigbee library (API 1.x) ไปด้วย |
+| 5 | `ESP_I2S.h: No such file` (ESP_SR) | ลอง `CONFIG_ARDUINO_SELECTIVE_COMPILATION` + `..._Zigbee=n`: library ที่**ไม่มีตัวเลือก Kconfig** (ESP_I2S, Console, ESP_NOW, ESP_HostedOTA, HTTPUpdate, HTTPUpdateServer, USB) หลุดหมด |
+| 6 | `zboss_api.h: No such file` | `CONFIG_ZB_SDK_1xx` (header ความเข้ากันได้ 1.x ของ 2.x) ไม่พอ: Arduino Zigbee เรียก ZBOSS ตรง |
+| 7 | libs เสร็จแล้วหยุด (`IncompatiblePlatform ... v6.2.0-post.1 ... >=6.2.0`, `.sconsign314.tmp`) | ขั้นสองของ lib build ใช้ PlatformIO ใน penv (6.2.0.post1) — ปกติ, สั่ง `pio run` ซ้ำ |
+| 8 | `esp_radio_spinel.h: No such file` | libs สร้าง `libopenthread.a` (spinel) แต่ไม่ส่ง header ออกมาและไม่ link → ใส่ 2 header ของ IDF 5.5.5 ใน library + link เอง |
+| 9 | ✅ `firmware.bin` 5,216,272 B | — |
+
+**วิธีที่ใช้ได้:** IDF libs ใหม่ด้วย `CONFIG_OPENTHREAD_SPINEL_ONLY=y` อย่างเดียว (ไม่เปิด `CONFIG_ZB_ENABLED` → Arduino Zigbee ไม่ถูกคอมไพล์) +
+stack 2.1.0 เป็น PlatformIO library ในเครื่อง (`include/`, `src/utils` + `src/radio_spinel` เป็น object ตรง, `libArchive: false`) +
+`zigbee_link.py` ใส่ `libesp-zigbee` / `-core.zczr` / `-idf.remote` (`.release.a`) 2 รอบ + `libopenthread.a` ไว้หน้า libs ของ framework
+
+**บทเรียน:** hybrid build ของ pioarduino ตัดสินจาก `custom_sdkconfig` อย่างเดียว · ถ้า lib build ล้มกลางทาง framework ถูกติดตั้งใหม่เป็นของเดิม
+แต่ hash อาจตรงแล้ว → ลบ `sdkconfig.defaults` ให้ build ใหม่ · hybrid libs ของ P4 ไม่ link esp-dl (image เล็กลง ~1.6 MB เหมือน S3-TCP) — ต้องตรวจบนบอร์ดว่าทุกอย่างยังทำงาน
+
+**ต่อ (ผู้ใช้: แยกเป็นอีกเฟิร์มแวร์ คง P4 เดิมไว้):** ตัวเปล่า `ZigbeeHub` ใน `firmware-p4/src` ทำให้ P4 ปกติมีคำสั่ง `zigbee` เพิ่ม (+624 B) →
+ย้าย `ZigbeeHub.*` ไปเป็น library `firmware-p4-zigbee/zigbee-lib/ZigbeeHub` (+ `lib_deps`) และครอบส่วนใน `main.cpp` ด้วย `#if ZIGBEE_HUB` →
+P4 ปกติ 6,479,184 B = ไฟล์ release v4.9.24 (ต่าง 70 ไบต์ = เวลา build) ✓ · Zigbee 5,216,272 B ✓ · พบเพิ่ม: hybrid libs ดึง ESP-Hosted ฝั่ง host
+รุ่น 2.13.1 (ไม่ใช่ 2.12.13 เท่า C6/Arduino ปกติ) — ยังไม่ได้ตรวจกับ C6 จริง
+
+**ต่อ (ผู้ใช้: ทำเฟิร์มแวร์ C6) — ตรึง ESP-Hosted ฝั่ง P4 ที่ 2.12.13:**
+
+| รอบ | อาการ | สาเหตุ / แก้ |
+|---|---|---|
+| 10 | `esp32-hal-hosted.c: esp_hosted.h: No such file` (libs ใหม่มี `libespressif__esp_hosted.a` 2.12.13 แล้ว) | `custom_component_remove` + `_add` ชื่อเดียวกัน (`espressif/esp_hosted@==2.12.13`): component manager **ลบ `include/<component>` และ CPPPATH ของตัวที่ remove ทุกครั้งที่ build** → เลิกใช้ ตรึงด้วยการแก้ `idf_component.yml` ของ Arduino ในโฟลเดอร์ทดลองนี้ (`^2.12.13` → `==2.12.13`, ใน `zigbee_link.py`) |
+| 11 | libs ใหม่เสร็จแต่ header ยังหาย | ขั้นคัดลอกของ lib build คัดลอก**เฉพาะ `.a`** ไม่คัดลอก header → header ที่รอบ 10 ลบไปไม่กลับมา → คัดลอก `esp32p4_es/include/espressif__esp_hosted` (สต็อก 2.12.13, 43 ไฟล์ตรงกับซอร์ส 2.12.13 ทุกไบต์) กลับไป `esp32p4/include/` |
+| 12 | pass 2 ค้าง 1 ชั่วโมง ไม่มีผลลัพธ์ python 100% 1 คอร์ | regex ของตัวตรึงเองใน `zigbee_link.py` (`(?:\s+.*\r?\n)*?` ทั้งไฟล์): รอบแรกเจอเร็ว รอบสองไฟล์ตรึงแล้ว หาไม่เจอ → **catastrophic backtracking** → เปลี่ยนเป็นตรวจทีละบรรทัด (บรรทัด `version:` ใต้ `espressif/esp_hosted:`) 1 ms |
+| 13 | ✅ P4 Zigbee `firmware.bin` 5,214,288 B, RAM 89,984 B, `managed_components` esp_hosted 2.12.13 | — |
+| 14 (บอร์ด) | แฟลชแล้ว (ผู้ใช้อนุญาต — แฟลชแค่ `partitions.bin` + `firmware.bin`: bootloader / otadata / โมเดลเสียงตรงกับบอร์ดทุกไบต์, NVS ไม่ถูกแตะ) บูตได้ ค่าตั้งครบ แต่ **ไม่มี Wi-Fi**: `wifiLowLevelInit(): esp_wifi_init 0x102: ESP_ERR_INVALID_ARG` | lib build เลือก component ใหม่เอง (esp_wifi_remote **1.6.5**, esp-sr 2.6.2, mdns 1.15.1, esp-dl, esp-dsp, littlefs ...) แต่คัดลอกกลับแค่ `.a` → Arduino คอมไพล์ด้วย header สต็อก (esp_wifi_remote 1.6.4) แล้ว link กับ lib ที่ build จาก 1.6.5: 1.6.5 เพิ่มฟิลด์ `wifi_task_stack_size` ใน `wifi_init_config_t` → `rpc_wifi_init` memcpy struct ขนาดใหม่จาก struct เก่า → C6 เห็น magic ผิด → INVALID_ARG · แก้: `zigbee_link.py` ตรึง**ทุก** component เท่า `esp32p4/dependencies.lock` ของสต็อก (ผ่าน YAML, + ตัวที่มาทางอ้อม esp-dl / dl_fft / eppp ...) แล้ว build libs ใหม่ |
+| C6-1 | `firmware-c6-rcp` (espidf): `Failed to find the default IDF component with build information for generic files` ใน 35 วินาที | `set(COMPONENTS ...)` ของ ESP-Hosted จำกัดรายการ component → ตัด `__pio_env` (component ว่างของ PlatformIO ใน `framework-espidf/components` ที่ builder ใช้อ่านค่า build) ออก → ใส่ `__pio_env` ในรายการ |
+| C6-2 | ✅ `firmware.bin` 1,321,520 B (ช่อง 1,966,080), magic 0xE9 chip 13, 2.12.13 | — |
+| 15 | ตรึงครบแล้ว `checkprogsize`: 6,683,688 B > 6,553,600 | build ที่เพี้ยนก่อนหน้าไม่ได้ link esp-dl (คำปลุก) จึงดูเล็ก (5.2 MB) · ของจริง = P4 ปกติ 6.48 MB + Zigbee → ตาราง Zigbee เป็น**ช่อง app เดียว 12.5 MB** (app0 + app1; nvs / model / zb_storage / LittleFS ที่เดิม) — ไม่มี OTA สำหรับเฟิร์มแวร์ทดลองนี้ · ✅ 6,811,312 B, บอร์ด Wi-Fi + Gemini ใช้ได้ |
+| C6-3 (บอร์ด) | `p4_c6_update.py` หยุดที่ 473,088 B `HOSTEDPUT ERR no update in progress` แล้ว `no reply to hostedput` 2 รอบ | ไม่ใช่บรรทัดเสีย: `diag` = `reset_reason panic` · coredump (0xFF0000, `esp_coredump` + gdb no-python): `assert hosted_memcpy (src)` ← `rpc_wifi_sta_get_ap_info` ← `WiFi.RSSI()` ← `publishStatus` ขณะ C6 ลบ / เขียนช่อง OTA (RPC ตอบช้า) — บั๊ก ESP-Hosted 2.12.13 ฝั่ง host, เฟิร์มแวร์ P4 ปกติก็เป็น → tool สั่ง `wifi off` (ไม่บันทึก, จนรีบูต) ก่อน `hostedput` · ✅ 141 วินาที |
+| C6-4 | ก่อนส่ง: C6 ไม่มี rollback (bootloader โรงงาน) — เฟิร์มแวร์ที่ crash ตอนบูตจะปิดทาง SDIO ทางเดียวที่อัปเดต C6 ได้ | patch เพิ่ม**ตัวกันบูตวน**: NVS นับบูตที่จบใน 30 วินาที ครบ 3 → บูตถัดไปไม่เริ่ม RCP (Wi-Fi อย่างเดียว) |
 
 ---
 

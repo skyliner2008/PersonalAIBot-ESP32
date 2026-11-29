@@ -33,6 +33,18 @@ ES3C28P มีได้สูงสุด 53 tool (+ Google Search ถ้าเ�
 | `set_expression` | ❌ (T140) | ✅ | ❌ | ❌ |
 | `background_task`, `day_trade`, `market_signals` | ❌ | ✅ | ❌ | ❌ |
 | `camera` ⚙️, `modbus` ⚙️ | ❌ | ✅ | ❌ | ❌ |
+| `zigbee` ⚙️ (T252) | ❌ | env `esp32p4-r3-zigbee` เท่านั้น (ทดลอง) | ❌ | ❌ |
+| `smart_home` ⚙️ ⏳ (T253 / T254) | ✅ เมื่อตั้งรหัส Tuya (`tuya set`) — S3 ทุกรุ่น (T254) | ✅ เมื่อตั้งรหัส Tuya (`tuya set`) | ❌ | ❌ |
+
+`smart_home` — สวิตช์ / ปลั๊ก / หลอดไฟ Wi-Fi ในบัญชี Smart Life ผ่าน Tuya Cloud ([[19-ESP32-P4-JC4880P443C#T253 — สวิตช์ Wi-Fi ของ Smart Life ให้ AI สั่ง: tool `smart_home` ผ่าน Tuya Cloud (ผู้ใช้ 2026-11-29)]] มีขั้นตอนตั้งค่า):
+**`action`** list / set / read / status, `name`, `value` (on/off/toggle), `channel` (0 = ทุกช่อง), `code` (ฟังก์ชันอื่น)
+- 🗣️ "มีอุปกรณ์ Smart Life อะไรบ้าง" · "ปิดสวิตช์ไฟห้องนั่งเล่นช่อง 2" · "เปิดไฟหน้าบ้านทุกช่อง" · "ปลั๊กตู้เย็นกินไฟเท่าไหร่"
+- 💻 `tuya set <Access ID> <Access Secret> sg` · `tool smart_home {"action":"list"}` · `tool smart_home {"action":"set","name":"ไฟหน้าบ้าน","value":"on","channel":0}`
+
+`zigbee` — อุปกรณ์ Zigbee ที่จับคู่กับ coordinator บน C6 ของบอร์ด P4 ([[19-ESP32-P4-JC4880P443C#T252 — ให้ AI จับคู่และสั่งอุปกรณ์ Zigbee: tool `zigbee` (ทดลอง, ผู้ใช้ 2026-11-29)]]):
+**`action`** pair / stop_pair / list / set / read / rename / remove / notify / status, `name`, `value`, `brightness`, `color`, `channel`, `seconds`
+- 🗣️ "สแกนหาอุปกรณ์ Zigbee แล้วเชื่อมต่อให้หน่อย" · "ตั้งชื่อว่าปลั๊กพัดลม" · "ปิดปลั๊กพัดลม" · "หรี่ไฟห้องนอน 30%" · "เปลี่ยนไฟเป็นสีขาวนวล" · "ห้องนอนกี่องศา"
+- 💻 `tool zigbee {"action":"pair","seconds":60}` · `tool zigbee {"action":"set","name":"ปลั๊กพัดลม","value":"off"}` · ทดสอบไม่มีอุปกรณ์: `zigbee inject <json>`
 
 Xmini-C3: `water` ต้องระบุจังหวัด, `market_sentiment` ไม่มี `stocks` (RAM — [[07-Troubleshooting-Log#T203]])
 · ตารางเต็มทุก tool × ทุกบอร์ด + ผลทดสอบบนบอร์ดจริง → [[24-Tool-Matrix-Per-Board]]
@@ -132,11 +144,13 @@ Xmini-C3: `water` ต้องระบุจังหวัด, `market_sentime
 | `set_brightness` | ความสว่างจอ | level 5-100 หรือ change ±15 |
 | `configure_device` | ความไวไมค์ เวลาหลับเอง หน้านาฬิกา ความสว่างตอนหรี่ | mic_sensitivity 0-7, mic_change ±1, sleep_minutes, clock_minutes, dim_brightness 1-60 |
 | `rest_screen` | พักหน้าจอ (หน้านาฬิกาหรี่) หลังตอบจบ | – |
+| `screen` 🧰 **(T248, บอร์ด S3)** | จอแสดงหน้าไหนอยู่ / ปิด (กลับหน้าหลัก) / เปิดหน้าต่าง — ให้ AI ตรวจก่อนบอกว่าปิดหรือเปิดแล้ว · `get_device_status` มี `screen` ด้วย | **action** (status / close / open), target (settings / radio / language) |
+| `settings` 🧰 **(T248, บอร์ด S3)** | อ่านการตั้งค่าทั้งหมด (ค่า + รับค่าอะไรได้) / เปลี่ยนทีละค่า — ทางเดียวกับ console `set` / Studio · **ไม่รับ** ssid / pass / key / touch · ตัวเลขต้องเป็นตัวเลข, เปิด/ปิด = 1 / 0 | **action** (get / set), field, value |
 | `control_led` | ไฟ RGB | **color** (red / green / blue / white / yellow / purple / orange / off / auto) |
 | `go_to_sleep` | หยุดฟังแล้วหลับหลังตอบจบ | – |
 | `play_radio` | เปิดวิทยุ / เพลง MP3 จาก SD card | station (เลข / ชื่อ / แนว, ว่าง = สถานีล่าสุด), music (คำค้น / next / prev / random / `*`) |
 | `stop_radio` | ปิดวิทยุ | – |
-| `mute_microphone` | ปิดไมค์ (เปิดคืนได้ด้วยปุ่มไมค์บนจอเท่านั้น) | – |
+| `mute_microphone` | ปิดไมค์ (เปิดคืนได้ด้วยปุ่มไมค์บนจอ · บอร์ดไม่มีทัช: กด BOOT ค้าง 1.5 วิ — T248 ผลลัพธ์บอก AI ตามบอร์ด) | – |
 | `live_translate` 🧰 **(T212)** | โหมดล่าม: บอร์ดพูดคำแปลของทุกประโยคที่ได้ยิน (Gemini 3.5 Live Translate) — แตะจอ = สลับทิศ, "หยุดแปล" = กลับมาคุยกับผู้ช่วย | **target** (en / ja / zh / ko … หรือชื่อภาษา), from (ค่าปกติ th) |
 | `language_lesson` 🧰 **(T214)** | สอนภาษา: ผู้ช่วยเป็นครู บอร์ดเก็บคลังคำ + รอบทบทวน (1/2/4/8/16 วัน) + สถิติใน `agent/lang/<code>.json`, การ์ดคำศัพท์ (S3 แสดงตัวญี่ปุ่น/จีน/เกาหลี), ฝึกออกเสียงด้วย Gemini 3.5 Transcribe Live ให้คะแนนทีละประโยค, ฝึกฟัง (ซ่อนซับ) — "สอนภาษาญี่ปุ่นหน่อย", "ทบทวนคำศัพท์", "ฝึกออกเสียง" | **action** (start / show / review / drill / listen / progress / stop — ไม่ใส่ = เดาจาก argument), lang (ไม่ใส่ = ภาษาล่าสุด), text, reading, meaning, save, correct, items (drill: `text \| reading \| meaning` ต่อบรรทัด), on, level (A1–C2) |
 | `meeting_notes` 🧰 **(T212, T241)** | จดประชุม / ถอดเสียงยาว (Gemini 3.5 Transcribe Live) ซับสดบนจอ เก็บไฟล์ใน `agent/meetings/` — "จบการประชุม" / แตะจอ = หยุด แล้วให้ AI สรุป · "ลบบันทึกประชุมล่าสุด" = delete (T241) | **action** (start / list / read / delete), id (1 = ล่าสุด), part (read ไฟล์ยาว), words (start: คำเฉพาะ คั่นด้วย ,), all (delete: ทุกอัน) |

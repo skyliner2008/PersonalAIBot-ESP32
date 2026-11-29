@@ -123,6 +123,30 @@ status: active
 ถ้าบอร์ดไม่เข้าโหมดแฟลช (เช่นเฟิร์มแวร์เก่าปิด USB): กด **BOOT** ค้าง แตะ **RESET** ปล่อย BOOT แล้วกดแฟลชอีกครั้ง ·
 สายหลุดกลางทาง: เสียบใหม่แล้วแฟลชซ้ำ (ROM bootloader อยู่ในชิป ไม่มีทางเสีย)
 
+### ตั้ง Smart Life (Tuya) โดยไม่ต้องพิมพ์คำสั่ง (T254, .exe 2.4.0 / .apk 2.3.0 / แอปใหญ่ 2.2.6)
+
+ผู้ใช้: "ปรับปรุง app ESP32-AI-Flasher ทั้ง exe และ apk ให้ตั้งค่า Access ID, Access Secret ได้ โดยไม่ต้องพิมพ์คำสั่ง"
+- แท็บตั้งค่า → หมวดใหม่ **Smart Life**: วิธีสร้างโปรเจค iot.tuya.com สั้นๆ · ช่อง **Access ID** · **Access Secret** (ช่องรหัส) ·
+  **Data center** (ค่าแรก = Singapore สำหรับบัญชีไทย, ตามด้วย Western America สำหรับบัญชีเก่า และ us-e / eu / eu-w / in / cn)
+- ปุ่ม **บันทึกลงบอร์ด** = `tuya set <id> <secret> <region>` (ตรวจความยาว 10-64 / 16-80 และช่องว่างก่อนส่ง — กฎเดียวกับเฟิร์มแวร์) ·
+  **🔍 ทดสอบ (ดูอุปกรณ์)** = `tool smart_home {"action":"list"}` → "✔ เชื่อม Tuya Cloud ได้ — พบ N อุปกรณ์" + ชื่อ / ชนิด / จำนวนช่อง / ออนไลน์
+  หรือ error ของ Tuya · **ลบรหัส Smart Life** = `tuya clear` (ถามยืนยันก่อน)
+- เปิดหมวดนี้ / อ่านค่าใหม่ขณะเปิดหมวดนี้ = `tuya` → "บนบอร์ด: Access ID abcd...6789 • data center Singapore • 🔒 secret ปิดผนึกในบอร์ด"
+  (เฟิร์มแวร์เก่าไม่ตอบ = ข้อความบอกให้อัปเดตเฟิร์มแวร์)
+- **secret ไม่ขึ้นใน log** (`tuya set ***`) และแอปไม่เก็บไว้ในเครื่อง / มือถือ · ช่อง secret ล้างหลังส่ง
+- โค้ด: Windows `Shared/SmartLife.cs` + หมวดใน `MainWindow.xaml.cs` · Android `SmartLife.kt` + `SettingsPage.kt` (โมดูล esp32 = ทั้ง
+  ESP32-AI-Flasher.apk และแอปใหญ่) · tests: `dotnet test` 49 ผ่าน (`SmartLifeKeys`) · gradle `SmartLifeTest` 4 ผ่าน
+- ทดสอบบนบอร์ดด้วยคำสั่งชุดเดียวกับที่แอปส่ง (ES3C28P + ws154, รหัสปลอม): ได้ `TUYA` / `TOOL smart_home` ตามที่ตัวแปลผลของแอปอ่าน ✓ ·
+  ⚠ ยังไม่ได้กดในหน้าจอแอปจริง (.exe / .apk) และยังไม่ได้ลองรหัสจริงผ่านแอป
+
+### บอร์ดใหม่ Spotpear 1.54 muma (T244, .apk 2.2.2 / แอปใหญ่ 2.2.5 / .exe 2.3.1)
+
+- รุ่น `sp154` ในทุกแอป (Windows / Android / Studio `esp_flash.py`) · ลายเซ็นชิป **ES8311 0x18 ที่ SDA 15 / SCL 14** → สแกน "✔ ชิปบนบอร์ดตรงกับ Spotpear 1.54"
+- pull-up ของบอร์ดนี้มี 41 / 42 (= คู่ขา XH-S3E-AI / Waveshare) — เดิมจะให้ผู้ใช้เลือกสองรุ่นนั้น · เพิ่มลายเซ็น pull-up **3 ขา 11 / 7 / 21** แบบ "strong"
+  (`S3_PROBE_STRONG` / `S3ProbeStrong`) ชนะคู่ขาอื่น — tests ใช้ค่า pull-up จากสแกนจริงของ Spotpear (2026-11-28) และ Waveshare (2026-11-20)
+- tests: .exe 48 ผ่าน · Android 104 ผ่าน · `test_esp_flash.py` 16 ผ่าน · ยังไม่ได้สแกนบอร์ดจริงด้วยแอปเวอร์ชันใหม่ (บอร์ดมีเฟิร์มแวร์เราแล้ว — `config` บอกรุ่นเอง)
+- รายละเอียดบอร์ด [[29-Spotpear-S3-LCD-1.54-muma]]
+
 ### สแกน / แฟลชบนมือถือ: "ไม่ใช่ Xmini-C3 / ES3C28P" ทั้งที่ใช่ (T240, .apk 2.2.1 / แอปใหญ่ 2.2.4 / .exe 2.3.0)
 
 ผู้ใช้สแกน Xmini-C3 และ ES3C28P ด้วยแอป Android 2.2.0 (2026-11-27) → "✖ ในบอร์ดติดตั้งเฟิร์มแวร์ของ Xmini-C3 อยู่ แต่บอร์ดนี้ไม่ใช่ Xmini-C3 —
