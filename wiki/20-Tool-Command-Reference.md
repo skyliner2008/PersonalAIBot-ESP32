@@ -34,7 +34,7 @@ ES3C28P มีได้สูงสุด 53 tool (+ Google Search ถ้าเ�
 | `background_task`, `day_trade`, `market_signals` | ❌ | ✅ | ❌ | ❌ |
 | `camera` ⚙️, `modbus` ⚙️ | ❌ | ✅ | ❌ | ❌ |
 | `zigbee` ⚙️ (T252) | ❌ | env `esp32p4-r3-zigbee` เท่านั้น (ทดลอง) | ❌ | ❌ |
-| `smart_home` ⚙️ ⏳ (T253 / T254) | ✅ เมื่อตั้งรหัส Tuya (`tuya set`) — S3 ทุกรุ่น (T254) | ✅ เมื่อตั้งรหัส Tuya (`tuya set`) | ❌ | ❌ |
+| `smart_home` ⚙️ ⏳ (T253 / T254 / T255) | ✅ เมื่อตั้งรหัส Tuya (`tuya set`) — S3 ทุกรุ่น (T254) | ✅ เมื่อตั้งรหัส Tuya (`tuya set`) | ❌ | ✅ เมื่อตั้งรหัส Tuya (T255 — ปิด session Live ระหว่างถาม) |
 
 `smart_home` — สวิตช์ / ปลั๊ก / หลอดไฟ Wi-Fi ในบัญชี Smart Life ผ่าน Tuya Cloud ([[19-ESP32-P4-JC4880P443C#T253 — สวิตช์ Wi-Fi ของ Smart Life ให้ AI สั่ง: tool `smart_home` ผ่าน Tuya Cloud (ผู้ใช้ 2026-11-29)]] มีขั้นตอนตั้งค่า):
 **`action`** list / set / read / status, `name`, `value` (on/off/toggle), `channel` (0 = ทุกช่อง), `code` (ฟังก์ชันอื่น)

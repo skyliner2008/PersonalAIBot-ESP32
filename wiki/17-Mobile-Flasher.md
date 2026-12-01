@@ -123,6 +123,22 @@ status: active
 ถ้าบอร์ดไม่เข้าโหมดแฟลช (เช่นเฟิร์มแวร์เก่าปิด USB): กด **BOOT** ค้าง แตะ **RESET** ปล่อย BOOT แล้วกดแฟลชอีกครั้ง ·
 สายหลุดกลางทาง: เสียบใหม่แล้วแฟลชซ้ำ (ROM bootloader อยู่ในชิป ไม่มีทางเสีย)
 
+### ทดสอบรหัสก่อนบันทึก + คำอธิบาย Smart Life พับเก็บ (T256, .exe 2.5.0 / .apk 2.4.0 / แอปใหญ่ 2.2.7)
+
+ผู้ใช้ (ภาพหน้าจอ .apk): "คำอธิบายดูรก · ปุ่มทดสอบทดสอบไม่ได้นอกจากบันทึกลงบอร์ดก่อน ตามหลักควรทดสอบความถูกต้องแล้วจึงค่อยบันทึก · api key ก็เหมือนกัน"
+- **ทดสอบก่อนบันทึก:** มีค่าในช่อง = **แอปทดสอบค่านั้นเองจาก PC / มือถือ** (ไม่ต้องบันทึก ไม่ต้องต่อบอร์ด) · ช่องว่าง = ทดสอบค่าบนบอร์ดแบบเดิม
+  (`tool smart_home` / `apitest`, ผลขึ้นต้น "รหัสบนบอร์ด:" / "key บนบอร์ด") · ผลถูก = "→ ถูกต้องแล้ว กด บันทึก…"
+  - Smart Life: `CloudCheck` (Windows `Shared/CloudCheck.cs`, Android `CloudCheck.kt`) = คำขอชุดเดียวกับเฟิร์มแวร์ (`SmartHome.cpp` / `TuyaSign.h`):
+    token → รายการอุปกรณ์ของบัญชีที่เชื่อม → (ว่าง) รายการอุปกรณ์ของโปรเจค · ลายเซ็น HMAC-SHA256 แบบ Tuya · ผลรูปเดียวกับ `TOOL smart_home`
+    (ชื่อ / ชนิดไทย / จำนวนช่อง / ออนไลน์) · error ไทย: 2009 = "Access ID ไม่ถูก หรือ data center ไม่ตรงกับโปรเจค", 1004 = Access Secret, 1106 = สิทธิ์ IoT Core
+  - API key: GET โมเดล `gemini-3.8-live` + `gemini-3.5-flash-lite` → generateContent สั้นๆ (Flash-Lite + Live: 429 = โควตาหมด) เหมือน `apitest` ·
+    key ไปใน header `x-goog-api-key` ไม่อยู่ใน URL · Google ไม่รับ key = "✘ Google ไม่รับ key นี้: HTTP 400 … API key not valid"
+- **คำอธิบายพับเก็บ:** หัวหมวดเหลือบรรทัดเดียว "ให้ AI เปิด/ปิดอุปกรณ์ในแอป Smart Life (Tuya)" + ลิงก์ **"วิธีหารหัส ▾"** กดแล้วขึ้น 3 ขั้นตอน ·
+  สถานะบอร์ดพูดตรงๆ: ไม่ได้ต่อบอร์ด = "ยังไม่ได้เชื่อมต่อบอร์ด — ทดสอบรหัสได้เลย" · บอร์ดไม่ตอบใน 3 วิ = "เฟิร์มแวร์ยังไม่มี Smart Life" (เดิมขึ้น "กำลังอ่าน…" ตลอด)
+- tests: `dotnet test` 52 ผ่าน (`CloudCheckTuyaSigning` = ตัวอย่างลายเซ็นของ Tuya เอง, `CloudCheckTuyaFlows`, `CloudCheckGeminiKey` ด้วย cloud ปลอม) ·
+  gradle `CloudCheckTest` 3 + `SmartLifeTest` 4 ผ่าน · **cloud จริงด้วยรหัสปลอม** (โค้ดใน .exe ที่ build แล้ว + JVM ของ Android ครั้งเดียว):
+  Tuya sg / us → "Tuya 2009 … data center" ✓ · Gemini → "Google ไม่รับ key นี้ … API key not valid" ✓ · ⚠ ยังไม่ได้กดในหน้าจอแอปจริง
+
 ### ตั้ง Smart Life (Tuya) โดยไม่ต้องพิมพ์คำสั่ง (T254, .exe 2.4.0 / .apk 2.3.0 / แอปใหญ่ 2.2.6)
 
 ผู้ใช้: "ปรับปรุง app ESP32-AI-Flasher ทั้ง exe และ apk ให้ตั้งค่า Access ID, Access Secret ได้ โดยไม่ต้องพิมพ์คำสั่ง"

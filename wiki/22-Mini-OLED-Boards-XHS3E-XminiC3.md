@@ -125,7 +125,20 @@ chcp 65001 > $null; $env:PYTHONUTF8 = "1"; $env:PYTHONIOENCODING = "utf-8"; pio 
 - **tool ที่ต่างจากบอร์ดอื่นเพราะ RAM (T203):** `water` ระดับน้ำ / ฝน ต้องระบุจังหวัด (ทั้งประเทศไม่มี — AI จะถามจังหวัด) อ่านแบบไม่บีบทีละสถานี ~2.5–3.5 วิ ·
   `economic_calendar` อ่านทีละเหตุการณ์ เก็บเฉพาะ High / Medium · TradingView ขอทีละ series (economy 10 ชุด ~3 วิ; สัญญาณ 4 กรอบเวลา / เทียบสินทรัพย์ บางชุดตกไปใช้ Yahoo) ·
   `market_sentiment` ไม่มี `stocks` (ต้องใช้ ~120 KB) — ใช้ `get_market_quote TVC:VIX` แทน · ไม่มี `market_anticipation`, `vehicle`, `play_radio` / `stop_radio`, `control_led`
-- ทดสอบ tool ข้อมูลสดจาก console: `sleep` ก่อน (คำสั่ง `tool` ไม่ปิด session ของ Gemini ให้ — RAM ไม่พอเปิด TLS สายที่สอง) · `tools` พิมพ์รายการที่ประกาศได้แล้ว (T203)
+- ทดสอบ tool ข้อมูลสดจาก console: ~~`sleep` ก่อน~~ — **T255: คำสั่ง `tool` (console / Studio / ปุ่มทดสอบของแอป Flasher) ปิด session ของ Gemini
+  ให้เองแบบเดียวกับ AI เรียก** (`_consoleWebPending` นับเข้า `_webPending` → `serviceOfflineTool` ปิดหลัง 0.3 วิ แล้วต่อใหม่เมื่อบรรทัด TOOL ออก;
+  tool ที่ไม่ใช้เน็ต — calculate / convert_units / position_size / notes — ไม่ปิด) · `tools` พิมพ์รายการที่ประกาศได้แล้ว (T203)
 - จอ OLED ของ Xmini-C3 เป็นสองโซน: แถว 0–15 สีเหลือง (แถบสถานะ / หัวการ์ด) ที่เหลือสีฟ้า — ไม่มีซับไตเติลคำพูด ดวงตาอยู่กลาง y 36 ตลอด (T183; XH-S3E ก็ไม่มีซับไตเติลคำพูดแล้วเช่นกัน) · หน้านาฬิกาพักจอ: วันที่ + อากาศอยู่แถบเหลืองด้านบน เวลาอยู่ด้านล่าง
 - แถบสถานะ (ทั้งสองบอร์ด) สูง 16 px = แถบเหลือง · ข้อความแจ้งเตือน/ข้อความระบบขึ้นในแถบสถานะ บรรทัดเดียว ยาวเกิน = ตัวอักษรวิ่ง (ไม่ทับดวงตา)
 - build: ต้องสั่งจาก PowerShell; ครั้งแรกหลังแก้ `custom_sdkconfig` ล้ม (สร้าง libs ใหม่ ~9 นาที) → `pio run` ซ้ำผ่าน
+
+### 4.7 Smart Life (Tuya Cloud) บน Xmini-C3 (T255)
+- ผู้ใช้: "ทดสอบ smart_home กับทั้ง 2 บอร์ด" (sp154 + Xmini-C3) — C3 ยังไม่มี (T254 = บอร์ด S3) → tool `smart_home` + console `tuya` + `smarthome::begin()`
+  ใน setup เหมือน S3 · `firmware-c3-mini/src/agent/SmartHome.*` + `util/TuyaSign.h` = **ไฟล์เดียวกับ S3 / P4** (แก้ที่ `src/` แล้วก๊อป)
+- **ครั้งแรกต่อ Tuya ไม่ได้ (`GET /v1.0/token -> -1` ใน 0.2 วิ):** session Live เปิดอยู่ heap เหลือ 24 KB ก้อนใหญ่สุด 13 KB — TLS สายที่สองไม่พอ
+  (เหมือน tool อื่นของ C3, T181) → ใน `SmartHome.cpp` บล็อก `#if defined(BOARD_XMINI_C3)`: `nethold::Hold` ทั้งงาน (รอ Live ปิด + RAM) +
+  `useBuiltinCACertBundle()` แทน PEM 4 root · บอร์ดอื่นไม่เปลี่ยน
+- ทดสอบบนบอร์ด (COM6, รหัสปลอม): `tuya set` → sg ✓ · `tool smart_home list` ตอน session เปิด → ปิด Live 0.3 วิ, token 200 ใน 1.1 วิ, Tuya ตอบ 2009 (รหัสผิด = ถูก),
+  session กลับมาใน ~4 วิ ✓ · `ask` "ในบัญชี Smart Life ของฉันมีอุปกรณ์อะไรบ้าง" → AI เรียก `smart_home list` เอง แล้วบอกว่าดึงไม่ได้ ✓ ·
+  รีบูตแล้วรหัสอยู่ ✓ · `tuya clear` ✓ (บอร์ดไม่มีรหัสแล้ว) · ยังไม่ได้ลองรหัสจริง / สั่งสวิตช์จริง
+- image 2,404,288 B (ช่อง 5 MB) · ปุ่มตั้ง Smart Life ในแอป Flasher (.exe 2.4.0 / .apk 2.3.0) ใช้กับบอร์ดนี้ได้เลย (คำสั่งเดียวกัน)
