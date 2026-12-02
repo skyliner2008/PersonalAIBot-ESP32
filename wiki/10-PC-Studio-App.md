@@ -16,7 +16,7 @@ status: implemented
 
 ### เครื่องที่ไม่มี Python — `ESP32-AI-Studio.exe` (T194)
 
-ดาวน์โหลด `ESP32-AI-Studio.exe` จาก GitHub release ล่าสุด → ดับเบิลคลิก (ไฟล์เดียว ~14 MB มี Python + Tkinter + pyserial อยู่ข้างใน ไม่ต้องติดตั้งอะไร;
+**T262 (2026-12-03, ผู้ใช้สั่ง): release ตั้งแต่ v4.9.29 ไม่แนบ .exe นี้แล้ว** — build เองด้วย `python tools/build_studio_exe.py` (release เก่าจนถึง v4.9.28 ยังมี) → ดับเบิลคลิก (ไฟล์เดียว ~14 MB มี Python + Tkinter + pyserial อยู่ข้างใน ไม่ต้องติดตั้งอะไร;
 SmartScreen ถามครั้งแรก: *More info → Run anyway* เพราะ .exe ไม่ได้เซ็นโค้ด)
 
 - **โหมดพกพา** (ไม่มี `platformio.ini` ในโฟลเดอร์ของ .exe หรือโฟลเดอร์แม่ 2 ชั้น): ทุกแท็บใช้ได้ — ตั้งค่า, log, แชท, เครื่องมือ, จอเสมือน, วิทยุ/เพลง/SD, สถานะ

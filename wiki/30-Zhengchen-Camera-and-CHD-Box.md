@@ -89,5 +89,5 @@ status: built, not run on hardware — both boards are a customer's (the user ha
 2. CHD: ทัชตรงจุดหลังปรับเทียบ · Zhengchen: ปุ่ม VOL+ / VOL− / BOOT ค้าง
 3. เสียงลำโพง (แอมป์: Zhengchen ผ่าน PCA9557, CHD ขา 46) · ไมค์ ES7210 (MIC1 ตามแบบ Waveshare — ถ้าเงียบ อาจเป็น MIC2)
 4. แบต: % และสถานะชาร์จ (Zhengchen 47 HIGH, CHD 48 LOW)
-5. **สำรอง flash 16 MB ก่อนแฟลช** (xiaozhi มี assets 8 MB + ค่าตั้ง) — แอปแฟลชยังไม่มีปุ่มสำรอง:
-   `esptool --chip esp32s3 read_flash 0 0x1000000 xiaozhi-full16MB.bin` (ย้อนกลับ: `write_flash 0 <ไฟล์>`)
+5. **สำรอง flash 16 MB ก่อนแฟลช** (xiaozhi มี assets 8 MB + ค่าตั้ง) — ปุ่ม **💾 สำรอง flash** ใน ESP32-AI-Flasher .exe 2.6.0 / .apk 2.5.0
+   (T262, ย้อนกลับด้วย "ไฟล์ .bin ในเครื่อง") หรือ `esptool --chip esp32s3 read_flash 0 0x1000000 xiaozhi-full16MB.bin`
