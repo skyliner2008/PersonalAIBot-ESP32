@@ -16,6 +16,8 @@ This page documents common issues encountered during development and their solut
 
 | # | Issue | Category | Status |
 |---|-------|----------|--------|
+| T261 | [[#T261 Flasher: รายงานสแกนไม่ขึ้นชื่อบอร์ด (Waveshare / Spotpear 1.54)]] | apps / scan | ✅ unit tests อ่านชื่อจากซอร์สเฟิร์มแวร์ทุกรุ่น · ยังไม่ได้สแกนบอร์ดจริงด้วยแอปใหม่ |
+| T259 / T260 | [[#T259 / T260 บอร์ดกล้อง xiaozhi สองรุ่นของลูกค้า]] | boards / Flasher | 🔄 build 8 env + host 4,893 / .exe 53 / Android 112 / esp_flash 16 ผ่าน · ยังไม่ได้ลองบนบอร์ดจริง (บอร์ดของลูกค้า) |
 | T258 | [[#T258 AI พูด "ล่าม" เป็น "ลาม" ทุกบอร์ด]] | Live / prompt / UI | ✅ ตัวสะกดถูกอยู่แล้ว (ล + ่ + า + ม) → สิ่งที่ AI อ่านใช้ "โหมดแปลภาษา" แทน · S3 + P4 · ✅ P4 + ws154 (`ask` จาก console): เปิด / ออก / ถามชื่อโหมด → "โหมดแปลภาษา" ทุกครั้ง แม้ขอด้วยคำว่า "ล่าม" · host tests 4,893 ✓ |
 | T257 | [[#T257 ล่าม: กดสลับทิศหลายครั้งแล้วพูดผิดภาษา / ประโยคเดิมวนซ้ำ]] | Live / interpreter | ✅ ES3C28P console: กดรัว 5 ครั้ง = restart ครั้งเดียว ทิศถูก, ไมค์กลับมาหลังพร้อม · host tests 4,893 ✓ · ✅ ผู้ใช้ลองพูดจริง + กดสลับหลายครั้ง: ใช้ได้ (2026-12-01) · ✅ P4 บนบอร์ด (env zigbee, console): กดรัว 5 = restart 1 ครั้ง ทิ้ง 5 ข้อความของทิศเก่า · env zigbee เกิน 160 B → ตัดสำเนา root CA |
 | T256 | [[#T256 Flasher: ทดสอบรหัสได้ต่อเมื่อบันทึกลงบอร์ดแล้ว + คำอธิบาย Smart Life รก]] | apps / UX / Tuya / Gemini | ✅ tests C# 52 + Kotlin 7 · cloud จริงด้วยรหัสปลอม ✓ · ⚠ ยังไม่ได้กดหน้าจอแอปจริง |
@@ -205,6 +207,40 @@ P4 แฟลช + ภาพหน้าจอ (แจ้ง 51 + ข้าม 18
 
 **บทเรียน:** อย่าอ่านไฟล์ / ทำงานหนักใน `draw()` — `UiManager::frame` วาดทุกเฟรม · บน S3 ก้อนหน่วยความจำเล็กๆ จำนวนมาก (`std::string`) กิน RAM ภายในที่ TLS ต้องใช้
 ถึงข้อมูลจะอยู่ใน PSRAM ก็ตาม · ยังเหลือ: tool `market_anticipation` action `summary` ยังสร้าง 240 มุมมองพร้อมเหตุผลครั้งเดียวตอนผู้ใช้ถาม (ใช้เหตุผลนับหมวด "ทำไมไม่แจ้ง") → แก้ใน T219
+
+---
+
+## T261 Flasher: รายงานสแกนไม่ขึ้นชื่อบอร์ด (Waveshare / Spotpear 1.54)
+
+**อาการ (ผู้ใช้):** "มันรู้จักบอร์ด แต่มันไม่ขึ้นชื่อบอร์ด บางรุ่น"
+**สาเหตุ:** `readFirmware` (Android) / `ReadFirmware` (Windows) หาเฟิร์มแวร์ที่ติดตั้งจากบรรทัด `Board: <BOARD_LABEL>` ตอนบูต โดยหา `shortName`
+(ชื่อในแอปก่อน " (") ในบรรทัดนั้น · Waveshare 1.54 = `Waveshare ESP32-S3-Touch-LCD-1.54` ≠ "Waveshare 1.54", Spotpear = `Spotpear ESP32-S3-LCD-1.54 (muma)`
+≠ "Spotpear 1.54 muma" → `installed` = null: ไม่มีบรรทัด "เฟิร์มแวร์ในบอร์ด: ของ …" / "✔ เฟิร์มแวร์ที่ติดตั้งตรงกับบอร์ด" (ชิป I2C ยังบอกรุ่นได้) ·
+ชื่อรุ่นตอนเชื่อมต่อมาจาก `config` "chip" จึงถูกอยู่แล้ว
+**แก้:** เฟิร์มแวร์ S3 พิมพ์ `Board id: <BOARD_CHIP>` ต่อจากบรรทัด Board · `Chip.fromBanner` / `Esp.FromBanner`: id ก่อน, ไม่มีก็ชื่อย่อ หรือชื่อเต็มของ
+เฟิร์มแวร์ (ตารางชื่อ Waveshare / Spotpear) สำหรับเฟิร์มแวร์เก่าที่ไม่มี id · test อ่าน BOARD_CHIP / BOARD_LABEL / BOARD_NAME จากซอร์สทุกเฟิร์มแวร์
+**บทเรียน:** อย่าจับคู่ด้วยชื่อที่คนเขียนสองที่ — ใช้รหัสเดียวกัน (`BOARD_CHIP` = `configName`) และให้ test อ่านซอร์สจริง
+
+---
+
+## T259 / T260 บอร์ดกล้อง xiaozhi สองรุ่นของลูกค้า
+
+**อาการ (2026-12-01):** ลูกค้าสแกนสองบอร์ดด้วย Flasher .apk 2.4.0 → "⚠ ขาและชิปบนบอร์ดไม่ตรงกับบอร์ดที่รองรับ" ทั้งคู่
+· บอร์ด 1: I2C SDA 1 / SCL 2 = 0x18, 0x19, 0x41 · log บูต xiaozhi: `MCPController`, `self.screen.set_orientation`, GC0308, BoxAudioCodec (ES8311 + ES7210)
+· บอร์ด 2: I2C SDA 8 / SCL 18 = 0x18, 0x38, 0x40, 0x68 · log บูต: `Chd-Esp32s3-Box-Board`, `Touch panel ft6336`, GC2145
+
+**หาที่มา:** clone เฉพาะ `main/boards` ของ xiaozhi-esp32 (sparse) แล้ว grep คู่ขา I2C / TAG ใน log → บอร์ด 1 = `zhengchen/cam` (มี `MCPController`
++ จอสองทิศ), บอร์ด 2 = `chd/chd-esp32s3-box` · ทุกขา pull-up / pull-down ในสแกนตรงกับ config.h (ขากล้องที่ "อ่านแปลก" / อ่านต่ำ = สายข้อมูลกล้อง)
+· สแกนรายงาน 0x19 ว่า "ES8311 ที่อยู่ที่ 2" — จริงๆ คือ IO expander **PCA9557** (CS จอ / แอมป์ / ไฟกล้อง)
+
+**แก้ (ผู้ใช้: "พอร์ตทั้ง 2 บอร์ด รูปแบบใช้ต้นแบบของ ES3C28P"):** env `zhengchen` / `chdbox` — UI ES3C28P 320x240 ทั้งชุด, จอ ST7789 (LGFX_ST7789_320, init แบบ esp_lcd),
+ES8311 + ES7210 (ที่อยู่ ES7210 ตั้งได้: 0x41 / 0x40), PCA9557 (Zhengchen), ไม่มี SD · Zhengchen ไม่มีทัช → ปุ่ม BOOT / VOL+ / VOL− + หน้าต่างตั้งค่าของ T248
+· Flasher / Studio / release รู้จักจาก ES7210 บนบัสของแต่ละบอร์ด (ไม่ใช้ขา pull-up — ไม่มีคู่ไหนที่ไม่ชนกับบอร์ดอื่น) · รายละเอียด: [[30-Zhengchen-Camera-and-CHD-Box]]
+
+**ยังไม่รู้ / เสี่ยง:** ไม่มีบอร์ดให้ลอง — ทิศ / สีจอ (MADCTL MV|MX ตาม xiaozhi), MIC1 ของ ES7210 เป็นไมค์จริงไหม, CHD รุ่นจอ 3.5" (ST7796) ใช้ไม่ได้,
+ขาแบตของ CHD (ADC1 ch0 = GPIO 1 ชนกับ `EXTRA_BUTTON_GPIO 1` ใน xiaozhi), 0x68 บน CHD ไม่รู้ว่าเป็นชิปอะไร
+
+**บทเรียน:** log ตอนบูตของเฟิร์มแวร์โรงงานบอกรุ่นได้ดีกว่า pull-up — TAG ของ board file (`Chd-Esp32s3-Box-Board`) / ชื่อ MCP tool ค้นใน xiaozhi-esp32 ได้ตรงตัว
 
 ---
 
