@@ -16,6 +16,7 @@ This page documents common issues encountered during development and their solut
 
 | # | Issue | Category | Status |
 |---|-------|----------|--------|
+| T265 | [[#T265 Spotpear 1.54 (sp154): แสดงไอคอนสถานะตลอดตอนตื่น + % แบตบนจอ 240×240 + แก้ OTA ล้มเหลวกลางคัน]] | UI / battery / OTA | ✅ แฟลช + วัดจริงบน COM10 (`sp154`): ภาพหน้าจอไอคอน 4 มุม + `%` แบตชัดทั้ง WaveOrb/Eyes, แบตชาร์จไต่ 4%→13% ปกติ, `ota check` ผ่าน 3/3 รอบแรกไม่ตัด 32 KB + `ota fetch` 4.93 MB ผ่านครบ 100% · host tests 4,893 ✓ |
 | T264 | [[#T264 ประหยัดแบตเตอรี่ทุกเฟิร์มแวร์โดยไม่ขัดขวางแจ้งเตือน (Wi-Fi Modem Sleep + CPU Scaling + PA Auto-Off + ปิดจอ dimlevel 0)]] | power / battery | ✅ S3 + P4 + S3-mini + C3-mini build ผ่านครบ 13 env · host tests 4,893 ✓ · แฟลช + วัดจริง 4 บอร์ด: COM3 (ES3C28P), COM10 (Spotpear 1.54), COM9 (Waveshare 1.54), COM5 (ESP32-P4 Zigbee) ผ่านครบ |
 | T263 | [[#T263 ES3C35P ลูกค้า: ทัชไม่ทำงาน + สแกนบอกว่าไม่ใช่ ES3C35P]] | touch / scan | 🔄 ตัวอ่านทัชตาม xiaozhi + คำสั่ง `touch` · สแกนปลดบัสค้าง (tests ผ่าน) · ยังไม่ได้ลองบนบอร์ดลูกค้า |
 | T262 | [[#T262 Flasher: สำรอง flash (stub) — attach ตอน stub รันล้ม]] | apps / flash | ✅ บอร์ดจริง (Waveshare 1.54) 16 MB ตรงกับ esptool · ยังไม่ได้กดในแอปจริง |
@@ -210,6 +211,36 @@ P4 แฟลช + ภาพหน้าจอ (แจ้ง 51 + ข้าม 18
 
 **บทเรียน:** อย่าอ่านไฟล์ / ทำงานหนักใน `draw()` — `UiManager::frame` วาดทุกเฟรม · บน S3 ก้อนหน่วยความจำเล็กๆ จำนวนมาก (`std::string`) กิน RAM ภายในที่ TLS ต้องใช้
 ถึงข้อมูลจะอยู่ใน PSRAM ก็ตาม · ยังเหลือ: tool `market_anticipation` action `summary` ยังสร้าง 240 มุมมองพร้อมเหตุผลครั้งเดียวตอนผู้ใช้ถาม (ใช้เหตุผลนับหมวด "ทำไมไม่แจ้ง") → แก้ใน T219
+
+---
+
+## T265 Spotpear 1.54 (sp154): แสดงไอคอนสถานะตลอดตอนตื่น + % แบตบนจอ 240×240 + แก้ OTA ล้มเหลวกลางคัน
+
+**อาการ (2026-12-03, ผู้ใช้, COM10 `sp154`):**
+1. จอ `sp154` รุ่นไม่มีทัชไม่แสดงไอคอนสถานะ (Wi-Fi, แบต, กระดิ่งแจ้งเตือน, เฟือง) เพราะ UI 240×240 ซ่อนไว้จนกว่าจะแตะจอ → ขอให้แสดงตลอดเวลาขณะที่ AI ตื่น
+2. ตรวจสอบการแสดงแบตเตอรี่และการชาร์จ 0–100% และให้แสดง **ตัวเลข `%` แบต** ด้วย
+3. กดอัปเดตเฟิร์มแวร์ผ่าน Wi-Fi (OTA) ล้มเหลว 2 ครั้งติดทั้งที่เน็ตปกติ
+
+**สาเหตุที่พบบนบอร์ดจริง (`COM10`):**
+1. **ไอคอนสถานะและ `%` แบต:** `FaceScreen::cornersVisible()` รอ `_cornersUntil` จากการแตะจอ (ไม่มีทัช = ไม่เคยขึ้น) และใน `drawStatus()` มี `#if !defined(LCD_SQUARE_PANEL)` ข้ามการวาดตัวเลข `%` แบตไปเลย
+2. **แบตและการชาร์จ 0–100%:** ตรวจเทียบวงจรและ `xiaozhi-esp32` (`sp-esp32-s3-1.54-muma/power_manager.h`): ขา `ADC1_CH0` (GPIO 1, หาร 2) และขาชาร์จ `GPIO 41` (`INPUT_PULLUP`, `HIGH` = กำลังชาร์จ) ตรงกัน · ค่าจริงบน `COM10` ไต่ขึ้นตามการชาร์จ LiPo จริง (`3541 → 3556 → 3600 → 3638 mV`, `4% → 8% → 12%`, `charging = 1`, เต็ม 100% ที่ `≥ 4170 mV` หรือค้างนิ่ง `≥ 4100 mV`)
+3. **OTA ล้มเหลว 3 สาเหตุซ้อนกัน (จับได้สดบน `COM10` ที่ 37% — `"การเชื่อมต่อขาดระหว่างดาวน์โหลด"`):**
+   - **Wi-Fi roaming scan ระหว่างดาวน์โหลด:** `gOta.onPrepare` สั่ง `_sleeping = true` แต่ `AgentSession.cpp` ไม่เช็ก `!gOta.busy()` → ระหว่างโหลด 4.9 MB (~90 วิ) ตัวสแกนหา Wi-Fi แรงกว่าทำงานแล้วสลับ AP (`katebooncho_2.4G` → `Katebooncho 2`) ตัดการเชื่อมต่อ OTA ทันที!
+   - **RAM ภายในร่วงเหลือ 7 KB ระหว่าง OTA:** `TvStream` (`OANDA:XAUUSD` WebSocket TLS) และ `WebTools` (`[Antic]`/`clock_weather`) ยังรันอยู่ระหว่างดาวน์โหลด OTA
+   - **`tls.setTimeout(15)` บน Arduino-ESP32 3.x = 15 มิลลิวินาที (ไม่ใช่ 15 วินาที!)** + `http.getString()` ใช้ RAM ภายใน → เป็นต้นเหตุที่ T255 ตัด JSON ~105 KB จาก GitHub ที่ 32,768 B เสมอ และ `ota` task priority 1 ถูก `ui` (prio 3) แย่ง CPU ระหว่างอ่าน body
+
+**แก้:**
+- **UI สถานะ & `%` แบต (`FaceScreen.{h,cpp}`, `main.cpp`):** เพิ่ม `FaceScreen::setAlwaysShowStatus(!gSpTouch)` ให้บอร์ด 240×240 ไม่มีทัชแสดงไอคอน 4 มุมตลอดเมื่อ AI ตื่น (`_state != AVATAR_SLEEP && !_powerSave`, ซ่อนเมื่อหลับ/นาฬิกา) และวาดตัวเลข `%` แบต (`ClockText20`, สีเขียวเมื่อชาร์จ/USB, แดงเมื่อ ≤ 20%) ใต้ไอคอนแบตในแถบมุมซ้ายล่าง (ทั้ง `sp154` และ `ws154`)
+- **OTA เสถียรครบทุกจุด (`OtaUpdater.{h,cpp}`, `TvStream.{h,cpp}`, `WebTools.cpp`, `AgentSession.cpp` ทุกเฟิร์มแวร์, `main.cpp`):**
+  - กัน Wi-Fi roaming scan ด้วย `!gOta.busy()` (ครบทั้ง 4 สายเฟิร์มแวร์ S3/P4/S3-mini/C3-mini) + ยกเลิก scan ที่ค้างอยู่เมื่อเริ่ม `gOta.installing()` + คง 240 MHz / `wifi_ps=false` ตลอด `gOta.busy()`
+  - เพิ่ม `tvstream::setPaused(true/false)` พักสตรีมชั่วคราวผ่าน `gOta.onPrepare` / `onFinish` (RAII guard คืนค่าเสมอแม้ล้มเหลว) และพัก `WebTools` idle polling ระหว่าง `gOta.busy()`
+  - แก้ `tls.setTimeout(15)` → `tls.setTimeout(15000); tls.setHandshakeTimeout(15);` ครบทั้ง 4 สายเฟิร์มแวร์ · อ่าน JSON/sha256 ลง `PsString` (PSRAM) พร้อม `ConnectPriority` boost และ auto-retry 1 ครั้ง
+
+**ทดสอบบนบอร์ดจริง (`COM10` `sp154`, 2026-12-03):**
+- ภาพหน้าจอ (`screenshot`) ทั้งหน้า WaveOrb และหน้า Eyes: ไอคอน 4 มุม (Wi-Fi, เฟือง, กระดิ่ง, แบต + `8%` สีเขียวขณะชาร์จ) แสดงตลอดตอนตื่นชัดเจนไม่ทับวงคลื่น/ดวงตา
+- `ota check` 3 ครั้งติดขณะ `Gemini` + `TvStream` เปิดอยู่: ผ่าน **3/3 ตั้งแต่รอบแรก** (1.4–1.8 วิ, ไม่ตัด 32 KB อีก, `heap 38 KB / min 27 KB`)
+- `ota fetch` ไฟล์จริง `v4.9.30-app-sp154.bin` (4,930,176 B) จาก GitHub: ผ่านครบ 100% (`87.8 s`, SHA-256 ตรง) ไม่หลุดจาก roaming
+- host tests **4,893 checks, 0 failures**
 
 ---
 
