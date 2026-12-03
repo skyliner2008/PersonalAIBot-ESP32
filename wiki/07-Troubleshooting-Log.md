@@ -215,6 +215,42 @@ P4 แฟลช + ภาพหน้าจอ (แจ้ง 51 + ข้าม 18
 
 ---
 
+## T267 Xmini-C3 ส่ง setup ล้มเหลววนซ้ำ (`transport_poll_write(0)` / RAM 2 KB) + บอร์ดที่อัปเดตไม่รู้จัก tool SMC
+
+**วันที่:** 2026-12-04  
+**อาการ (รายงานจากผู้ใช้ + จำลองซ้ำบนบอร์ดจริง `COM6` / `COM3`):**
+1. **`Xmini-C3` (`COM6`, No PSRAM):** หลังคุยและเรียก tool แล้วหลับ/ตื่นใหม่ ส่ง setup ~38 KB ล้มเหลวซ้ำทุกรอบ `E transport_ws: Error transport_poll_write(0)` → `Send failed (2048 bytes)` → `Setup send failed after 35750/38528 bytes` พร้อม `[Health] LOW internal RAM: min 2 KB (largest 1 KB)` · ระหว่าง AI พูดมี `JSON parse error: NoMemory` + เสียงหาย (`gemini_dropped: 49113`) และ `market_chart` ล้ม `reply of 8027 B does not fit the heap (largest 7668 B)`
+2. **บอร์ดที่อัปเดตแล้วไม่รู้จัก tool บางตัว เช่น SMC (`COM3` `ES3C28P` `v4.9.32`):**
+   - ตรวจ `CONFIG` บน `COM3` พบ `"finance": false` ทำให้ชุดเครื่องมือการเงินทั้ง 11 ตัว (`market_chart` รวม `view="smc"` / `signals` / `patterns`, `market_analysis`, `market_overview`, `price_alert`, `market_anticipation` ฯลฯ) ไม่ถูกประกาศให้โมเดล
+   - แม้เปิด `finance: true` แล้ว, คำอธิบายหลักของ `market_chart` ใน `AgentTools.cpp` ไม่ได้ระบุคำว่า `SMC`, `signals`, `patterns` (อยู่เฉพาะในคำอธิบายพารามิเตอร์ `view`) ทำให้ `about_me` ไม่รายงานความสามารถ SMC และใน prompt เขียนย่อ `= view signals` / `= view patterns` (ไม่ซ้ำชื่อ `market_chart`) จน `gemini-4-live` บางครั้งรับคำแล้วไม่เรียก tool
+
+**สาเหตุที่แท้จริง (วัดจริงจาก `MEM` + `DIAG` บน `COM6`):**
+- `EpisodicLog::Options` บน C3 ใช้ค่าเริ่มต้น `workingTurns = 24, maxTurnBytes = 1500` (โตได้ถึง 36 KB ใน SRAM ภายใน) แม้ prompt ใช้แค่ 6 เทิร์น / 1,200 B → หลังคุยและรับผล `market_chart` ฮีปแตกจาก `largest 30 KB → 16 KB` ถาวร พอเปิด TLS (~35 KB) เหลือ RAM 10–12 KB (ก้อนใหญ่สุด 1–5 KB) ทำให้ LwIP จอง TCP TX pbuf ไม่ได้และค้าง `transport_poll_write(0)` ครบ 10 วิทุกครั้ง
+- ระหว่าง `sendSetup()` คิว `_outbox` สะสมได้ 2 เฟรม × 2 KB + เฟรมที่กำลังส่ง + เฟรมใน `FragWriter` = 8 KB พร้อมกัน, `kReadBuf` กิน 4 KB ตลอดเวลา, `kInboxDepth = 6` (12 KB), `AgentMic` มีบัฟเฟอร์ซ้ำ 4 ตัว (รวม `refChunk` ที่ไม่ได้ใช้เพราะ `AUDIO_ECHO_REF=0`), stack หลาย task เหลือเกินจำเป็น, `PhoneLink` ยิง TCP probe ชนกับช่วงส่ง setup และ `OtaUpdater::dailyCheck()` พยายามเปิด TLS ซ้อนขณะ Live เปิดอยู่
+
+**การแก้ไข:**
+1. **`firmware-c3-mini/` (คืน SRAM ถาวร ~11 KB + กันฮีปแตกสูงสุด 25+ KB + ลดพีคตอนส่ง setup 6 KB):**
+   - `AgentInternal.h`: จำกัด `episodeOptions()` เป็น `workingTurns = 8, maxTurnBytes = 600`
+   - `GeminiLiveClient.h/.cpp`: ลด `kFragBytes 2048 → 1024` (พอดี 1 TCP MSS) + pace `enqueueFrag` ให้รอใน `_outbox` ไม่เกิน 1 ชิ้น (`<= 2 KB`), ลด `kReadBuf 4096 → 2048`, `kInboxDepth 6 → 4`, `kIoStack 6144 → 4864`, คืน `_tx`/`_pcm` ทุกครั้งเมื่อ `Disconnected`
+   - `AgentMic.cpp`: แชร์บัฟเฟอร์ `gSharedMicChunk` ระหว่าง `drainPreroll` กับ `handleAudioInput` และตัด `refChunk` เมื่อ `AUDIO_ECHO_REF == 0` (−2,560 B `.bss`) พร้อมกัน `nullptr` ใน `recordPairs`
+   - ปรับ stack ตามค่า high-water mark ที่วัดจริง: `audioOut`/`audioIn` `3072 → 2048`, `agent` `6144 → 5120`, `memWriter` `3072 → 2560`, `phone` `6144 → 5120`, `AUDIO_RADIO_BUFFER` `512 → 64`
+   - `PhoneLink.cpp` + `OtaUpdater.cpp`: หยุด TCP probe ของมือถือและเลื่อน `dailyCheck()` อัตโนมัติขณะที่ `nethold::sessionWanted()` / `linkUp()` / `active()` ทำงานอยู่
+2. **ทุกสายเฟิร์มแวร์ (`src/`, `firmware-p4/`, `firmware-s3-mini/`, `firmware-c3-mini/`):**
+   - `AgentTools.cpp`: ปรับคำอธิบาย `market_chart` ให้ระบุ `SMC (order blocks/FVG/liquidity/BOS/CHoCH), 5-strategy signals & patterns` ชัดเจน เพื่อให้ทั้ง declaration และ `about_me` แสดงความสามารถ SMC ครบถ้วน (ขนาด base declaration `18,383 B < 18.5 KB`)
+   - `AgentSession.cpp`: ระบุชื่อเต็ม `market_chart view signals` / `market_chart view patterns` ใน system prompt
+
+**ผลทดสอบบนบอร์ดจริง (2026-12-04):**
+- **Host unit tests:** **4,902 checks, 0 failures** (`tool declarations: 18,383 B`) · build ผ่านครบทั้ง 4 สายเฟิร์มแวร์ (`xmini-c3`, `esp32s3`, `xh-s3e-ai`, `esp32p4-r3`)
+- **`COM6` (`Xmini-C3`, `gemini-4-live`):**
+  - RAM ว่างตอนบูต `51–55 KB (largest 26–30 KB)` → **`62–69 KB (largest 39–41 KB)`**
+  - RAM ระหว่างส่ง setup 39.5 KB: `10–18 KB (largest 1–7 KB)` → **`36–39 KB (largest 19–25 KB)`**
+  - หลังทดสอบ 4 setup ต่อเนื่อง + 2× sleep/wake + `market_chart` 4 กรอบเวลา (`view="signals"` ผ่านใน 4.5 วิ): `ws_write_max_ms` **`34 ms`** (เดิม `10,003 ms` / `transport_poll_write(0)`), `heap_min_kb` **`10 KB`** (เดิม `2 KB`), `gemini_dropped` **`0`** (เดิม `49,113`), `JSON parse error: NoMemory` **`0`**
+- **`COM3` (`ES3C28P`, `gemini-4-live`, เปิด `set finance 1`):**
+  - `tool about_me {}` แสดง `SMC (order blocks/FVG/liquidity/BOS/CHoCH), 5-strategy signals & patterns` ครบ
+  - `ask ดูสัญญาณกลยุทธ์ทองคำหน่อย` → เรียก `market_chart {"view":"signals","symbol":"OANDA:XAUUSD"}` สำเร็จใน 4.4 วิ · `ask ดู SMC บิทคอยน์หน่อย` → เรียก `market_chart {"view":"smc","symbol":"BINANCE:BTCUSDT"}` สำเร็จใน 1.9 วิ (กระตุก 0 ครั้ง)
+
+---
+
 ## T266 เพิ่มโมเดล Gemini 4 Live และ Gemini 4 Live Translate ครบทุกเฟิร์มแวร์ (S3 + P4 + S3-mini + C3-mini)
 
 **ความต้องการ (2026-12-03, ผู้ใช้):** เพิ่มโมเดล **Gemini 4 Live** และ **Gemini 4 Live Translate** ให้ใช้งานได้บนบอร์ด ESP32 ทุกเฟิร์มแวร์
