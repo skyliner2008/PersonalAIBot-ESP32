@@ -17,7 +17,7 @@ status: implemented
 
 | รายการ | ค่า |
 |---|---|
-| Model | เลือกในเมนู: `gemini-3.8-live` (ค่าเริ่มต้น) / `gemini-3.8-live-extended-thinking` / `gemini-3.1-flash-live-preview` — **สลับอัตโนมัติเมื่อใช้ไม่ได้** ([[09-Assistant-Profiles-and-Tools#5. Auto fallback ของโมเดล]]) |
+| Model | เลือกในเมนูครบ 5 ตัวเลือก (T266): `gemini-4-live` (ใหม่ล่าสุด แนะนำ), `gemini-4-live` + `thinkingConfig` (`Gemini 4 Live Thinking`), `gemini-3.8-live`, `gemini-3.8-live-extended-thinking`, `gemini-3.1-flash-live-preview` — **สลับอัตโนมัติเมื่อใช้ไม่ได้** (`Live4 → Live38 → FlashLive31 → Live4Thinking → Live38Thinking`, [[09-Assistant-Profiles-and-Tools#5. Auto fallback ของโมเดล]]) · โหมดแปลภาษาใช้ `gemini-4-live-translate` (fallback อัตโนมัติไป `gemini-3.5-live-translate-preview`) |
 | Endpoint | `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent` + header `x-goog-api-key: API_KEY` (ค่าเริ่มต้นตั้งแต่ v3.4; `keymode query` = แบบ `?key=` ในเอกสาร) |
 | Transport | ESP-IDF `esp_transport_ws` (handshake + ส่ง) + SSL บน task `geminiIO` ตัวเดียว (v3.1 — เดิม `esp_websocket_client` มี race จนแครช: T039) · **อ่าน frame เอง** ตรงจาก TLS แบบวนจนครบทุกไบต์ (v3.3 — ตัวอ่านของ IDF 4.4 อ่าน header ขาดเมื่อ TLS record ตัดกลาง แล้วเหลื่อมไปอ่านเสียงเป็น close: T044) |
 | TLS | ตรวจใบรับรองกับ GTS Root R1/R3/R4 + GlobalSign ECC R4 (`src/ai/GoogleRootCA.h`) |

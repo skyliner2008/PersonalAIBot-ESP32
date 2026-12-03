@@ -16,6 +16,7 @@ This page documents common issues encountered during development and their solut
 
 | # | Issue | Category | Status |
 |---|-------|----------|--------|
+| T266 | [[#T266 เพิ่มโมเดล Gemini 4 Live และ Gemini 4 Live Translate ครบทุกเฟิร์มแวร์ (S3 + P4 + S3-mini + C3-mini)]] | Live API / models / translate | ✅ build ผ่านครบ 4 สายเฟิร์มแวร์ (`src/`, `firmware-p4/`, `firmware-s3-mini/`, `firmware-c3-mini/`) · host tests **4,902 checks, 0 failures** · แฟลช + ทดสอบจริงกับ Google API บน `COM6` (`Xmini-C3`) และ `COM9` (`WS154`): `APITEST` HTTP 200 ทั้ง `gemini-4-live` และ `gemini-4-live-translate`, `ask` + `calculate` ผ่าน (0 กระตุก), `gemini-4-live` Thinking ผ่าน, `models/gemini-4-live-translate` + `live swap` + `live stop` ผ่านทั้งสองบอร์ด · **Android Personal AI Bot (`tools/mobile_app/`):** อัปเกรดเป็น `gemini-4-live` + `gemini-4-live-translate` (tests `composeApp` 709 + `esp32` 116 ผ่านทั้งหมด, build `PersonalAIBot-Mobile.apk` ✓) |
 | T265 | [[#T265 Spotpear 1.54 (sp154): แสดงไอคอนสถานะตลอดตอนตื่น + % แบตบนจอ 240×240 + แก้ OTA ล้มเหลวกลางคัน]] | UI / battery / OTA | ✅ แฟลช + วัดจริงบน COM10 (`sp154`): ภาพหน้าจอไอคอน 4 มุม + `%` แบตชัดทั้ง WaveOrb/Eyes, แบตชาร์จไต่ 4%→13% ปกติ, `ota check` ผ่าน 3/3 รอบแรกไม่ตัด 32 KB + `ota fetch` 4.93 MB ผ่านครบ 100% · host tests 4,893 ✓ |
 | T264 | [[#T264 ประหยัดแบตเตอรี่ทุกเฟิร์มแวร์โดยไม่ขัดขวางแจ้งเตือน (Wi-Fi Modem Sleep + CPU Scaling + PA Auto-Off + ปิดจอ dimlevel 0)]] | power / battery | ✅ S3 + P4 + S3-mini + C3-mini build ผ่านครบ 13 env · host tests 4,893 ✓ · แฟลช + วัดจริง 4 บอร์ด: COM3 (ES3C28P), COM10 (Spotpear 1.54), COM9 (Waveshare 1.54), COM5 (ESP32-P4 Zigbee) ผ่านครบ |
 | T263 | [[#T263 ES3C35P ลูกค้า: ทัชไม่ทำงาน + สแกนบอกว่าไม่ใช่ ES3C35P]] | touch / scan | 🔄 ตัวอ่านทัชตาม xiaozhi + คำสั่ง `touch` · สแกนปลดบัสค้าง (tests ผ่าน) · ยังไม่ได้ลองบนบอร์ดลูกค้า |
@@ -211,6 +212,43 @@ P4 แฟลช + ภาพหน้าจอ (แจ้ง 51 + ข้าม 18
 
 **บทเรียน:** อย่าอ่านไฟล์ / ทำงานหนักใน `draw()` — `UiManager::frame` วาดทุกเฟรม · บน S3 ก้อนหน่วยความจำเล็กๆ จำนวนมาก (`std::string`) กิน RAM ภายในที่ TLS ต้องใช้
 ถึงข้อมูลจะอยู่ใน PSRAM ก็ตาม · ยังเหลือ: tool `market_anticipation` action `summary` ยังสร้าง 240 มุมมองพร้อมเหตุผลครั้งเดียวตอนผู้ใช้ถาม (ใช้เหตุผลนับหมวด "ทำไมไม่แจ้ง") → แก้ใน T219
+
+---
+
+## T266 เพิ่มโมเดล Gemini 4 Live และ Gemini 4 Live Translate ครบทุกเฟิร์มแวร์ (S3 + P4 + S3-mini + C3-mini)
+
+**ความต้องการ (2026-12-03, ผู้ใช้):** เพิ่มโมเดล **Gemini 4 Live** และ **Gemini 4 Live Translate** ให้ใช้งานได้บนบอร์ด ESP32 ทุกเฟิร์มแวร์
+
+**ข้อมูลสเปกทางการจาก Google AI Studio (`aistudio.google.com/docs/models/gemini-4-live.md`, `gemini-4-live-translate.md`):**
+- **`models/gemini-4-live`** (v1beta `BidiGenerateContent` เดิม, 131K in / 65K out, 16 kHz in / 24 kHz out):
+  - **โหมดปกติ (เร็ว >3× Time-to-First-Audio, ไม่ส่ง `thinkingConfig`):** รองรับทั้ง `BLOCKING` + `NON_BLOCKING` function calling และ `scheduling` (`SILENT`/`WHEN_IDLE`) — โปรโตคอลเดียวกับ `gemini-3.8-live`
+  - **โหมด Thinking (ส่ง `generationConfig.thinkingConfig.thinkingLevel` = `low`/`medium`/`high`):** ใช้ `NON_BLOCKING` เท่านั้น + `interactionStatus: IN_PROGRESS` — โปรโตคอลเดียวกับ `gemini-3.8-live-extended-thinking`
+- **`models/gemini-4-live-translate`** (ไม่มี `-preview` ต่อท้าย): ใช้ `generationConfig.translationConfig` (`targetLanguageCode`, `echoTargetLanguage: false`) + `inputAudioTranscription`/`outputAudioTranscription` ลดเวลาเริ่มแปลเกือบครึ่ง
+
+**การเปลี่ยนแปลงครบทั้ง 4 สายเฟิร์มแวร์ (`src/`, `firmware-p4/`, `firmware-s3-mini/`, `firmware-c3-mini/`):**
+1. **`LiveModel` enum (คง index เดิม `0, 1, 2` เพื่อไม่กระทบค่า NVS เดิมของผู้ใช้):** เพิ่ม `Live4 = 3` (`"gemini-4-live"`, `"Gemini 4 Live"`) และ `Live4Thinking = 4` (`"gemini-4-live"`, `"Gemini 4 Live Thinking"`) พร้อม helper `isThinkingLiveModel()` และ `static_assert` ตรวจขนาดตาราง
+2. **`ModelSelector::kMax` เพิ่ม `4 → 8`** (รวมพอร์ต `setOrder()` ให้ `firmware-p4` ด้วย) และจัดลำดับ fallback เป็น `Live4 → Live38 → FlashLive31 → Live4Thinking → Live38Thinking` (เก็บโมเดล Thinking ไว้ท้ายสุดตาม T144) · **`TextModelClient::kProbeMax` เพิ่ม `6 → 8`** และเพิ่ม `"gemini-4-live"` + `"gemini-4-live-translate"` ใน `apitest`
+3. **`AgentInternal.h` / `AgentSession.cpp` / `SettingsScreens.cpp` / `MarketAnticipation.cpp`:** `Live4` ใช้ `ToolBehavior::Blocking`, `Live4Thinking` ใช้ `ToolBehavior::NonBlocking` + ส่ง `thinkingConfig.thinkingLevel` · เมนูบนจอ (รวมหน้าต่างปุ่มเดียว `setupKeySettings()` บน `sp154`/`zhengchen`) เลือกได้ครบทั้ง 5 โมเดล และเปิดเมนู "ระดับการคิด" ให้ทั้ง `Live38Thinking` และ `Live4Thinking` (แอป Studio / Flasher .exe / .apk อ่าน `OPTIONS.liveModels` แบบไดนามิกจึงรองรับทันที)
+4. **`Gemini 4 Live Translate` ครบทั้ง 4 เฟิร์มแวร์:**
+   - `src/agent/AgentLiveModes.cpp` + `firmware-p4/src/agent/AgentLiveModes.cpp`: อัปเกรดเป็น `models/gemini-4-live-translate` พร้อม fallback อัตโนมัติกลับไป `models/gemini-3.5-live-translate-preview` หากเชื่อมต่อไม่ได้
+   - `firmware-s3-mini/` + `firmware-c3-mini/`: เพิ่ม `util/LiveLang.h` + `agent/AgentLiveTranslate.cpp` + tool `live_translate` + คำสั่ง console `live stop` / `live swap` (ส่ง setup JSON ~238 B และบน C3 ข้าม `streamSetup()` เมื่ออยู่ในโหมดแปล จึงทำงานได้สบายแม้ไม่มี PSRAM)
+   - **บั๊กที่จับได้จากการทดสอบบอร์ดจริง:** ตอนเรียก `_gemini.restart()` เพื่อเข้าหรือสลับทิศ (`live swap`) โหมดแปล, `onDisconnected` ของเซสชันเก่าทำงานก่อนที่เซสชันใหม่จะส่ง `models/gemini-4-live-translate` ทำให้ fallback ไป 3.5 ก่อนเวลาอันควร → แก้ด้วยธง `_liveTranslateTried` (ตั้ง `true` เฉพาะตอนส่ง setup ของรุ่น 4 และรีเซ็ตเป็น `false` ใน `onSetupComplete()`)
+
+**ผลทดสอบ (2026-12-03):**
+- **Host unit tests:** เพิ่มเทสต์ 5-model fallback chain (`Live4`) → **4,902 checks, 0 failures** (ขนาด base tool declarations คงเดิม `18,356 B < 18.5 KB`)
+- **Build ครบ 4 สายเฟิร์มแวร์:** `src/` (`esp32s3`, `ws154`), `firmware-p4` (`esp32p4-r3`), `firmware-s3-mini` (`xh-s3e-ai`), `firmware-c3-mini` (`xmini-c3`, RAM 19.8%, Flash 43.0%) ผ่านทั้งหมด
+- **ทดสอบจริงบน `COM6` (`Xmini-C3`, No PSRAM):**
+  - `set model 3` (`gemini-4-live`) → `Setup complete - session ready` · `ask 25 คูณ 17` → เรียก `calculate` → ตอบ `"สองตัวนี้คูณกันได้สี่ร้อยยี่สิบห้าค่ะ"` (กระตุก 0 ครั้ง, 108% real-time)
+  - `set model 4` (`gemini-4-live thinking=high`) → `Setup complete - session ready`
+  - `tool live_translate {"to":"en","from":"th"}` → `models/gemini-4-live-translate -> en` → `translate session ready` · `live swap` → `models/gemini-4-live-translate -> th` → `translate session ready` (ไม่หล่นไป 3.5)
+- **ทดสอบจริงบน `COM9` (`WS154`, `src/`):**
+  - `APITEST` ได้ **HTTP 200 ครบทั้ง 7 โมเดล** รวม `gemini-4-live` และ `gemini-4-live-translate`
+  - `gemini-4-live` + `ask 12 บวก 34` → เรียก `calculate` + แสดงการ์ดเครื่องคิดเลข + ตอบเสียง (0 กระตุก, 157% real-time)
+  - `live_translate` (`th → en`) + `live swap` (`en → th`) บน `models/gemini-4-live-translate` ผ่านครบ และ `live stop` กลับมา `resumed session` ของ `gemini-4-live` ได้สมบูรณ์
+- **แอป Android Personal AI Bot (`tools/mobile_app/`):**
+  - อัปเกรด `ModelConfig.DEFAULT_LIVE_MODEL` = `gemini-4-live`, `SEED_LIVE_MODELS` นำด้วย `gemini-4-live`, `TRANSLATE_LIVE_MODEL` = `gemini-4-live-translate` (พร้อม `TRANSLATE_LIVE_FALLBACK_MODEL` = `gemini-3.5-live-translate-preview`)
+  - เพิ่ม one-time upgrade (`live_model_upgraded_2026_12_03`) ใน `SettingsController.kt` ให้เครื่องเดิมอัปเกรดเป็น `gemini-4-live` อัตโนมัติครั้งแรก, `LiveGeminiService.kt` ไม่ส่ง `thinkingConfig` สำหรับ `gemini-4-live` (ใช้โหมดเร็ว >3× ที่รองรับ tool call ปกติ) และกัน rejection ของ `inputAudioTranscription.languageCodes`, `LiveSpecialistService.kt` fallback อัตโนมัติจาก `gemini-4-live-translate → gemini-3.5-live-translate-preview`, `LiveWorker.kt` + `LiveVoiceAlertEngine.kt` + `esp32/CloudCheck.kt` ใช้ `gemini-4-live`
+  - Unit tests: `:composeApp:testDebugUnitTest` **709 tests, 0 failures** · `:esp32:testDebugUnitTest` **116 tests, 0 failures** · build `dist/PersonalAIBot-Mobile.apk` ผ่าน
 
 ---
 

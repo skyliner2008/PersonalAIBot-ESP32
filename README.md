@@ -335,7 +335,7 @@ flowchart LR
     PC[🖥️ ESP32-AI Studio] <-->|USB serial<br/>TAG + JSON| AG
 ```
 
-- **Models:** preferred Live model → `gemini-3.8-live` → `gemini-3.8-live-extended-thinking` (its tool calls currently fail on Google's side) → `gemini-3.1-flash-live-preview`; text tasks use `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite`. Quota / overload / auth errors are classified and each model cools down separately.
+- **Models:** preferred Live model → `gemini-4-live` (fast default mode + optional Thinking mode via `thinkingConfig`) → `gemini-3.8-live` → `gemini-3.1-flash-live-preview` → `gemini-4-live` (Thinking) → `gemini-3.8-live-extended-thinking`; real-time translation uses `gemini-4-live-translate` (automatic fallback to `gemini-3.5-live-translate-preview`) across all four firmware trees (S3, P4, S3-mini, C3-mini); text tasks use `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite`. Quota / overload / auth errors are classified and each model cools down separately.
 - **Memory budget:** audio rings, the LCD sprite, WebSocket frames and all TLS buffers live in PSRAM, keeping ~85 KB of internal RAM free under full load. Since T119 every TLS object goes to PSRAM when internal RAM drops under 32 KB, the JSON parsed during a session and the long-lived queues live in PSRAM, a PSRAM allocation never falls back into the last 24 KB of internal RAM, and the daily update check waits for room (`[Health]` and `diag` show the largest free block).
 - **Tokens:** local VAD, context compression and auto-sleep keep usage well under the 65k tokens/min Live limit.
 

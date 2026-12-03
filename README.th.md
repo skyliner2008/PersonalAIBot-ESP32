@@ -332,7 +332,7 @@ flowchart LR
     PC[🖥️ ESP32-AI Studio] <-->|USB serial<br/>TAG + JSON| AG
 ```
 
-- **โมเดล:** Live model ที่เลือก → `gemini-3.8-live` → `gemini-3.8-live-extended-thinking` (ตอนนี้เรียก tool ไม่ได้ — ปัญหาฝั่ง Google) → `gemini-3.1-flash-live-preview` งานข้อความใช้ `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` — แยกประเภท error (โควตา / server ล้น / key ผิด) และพักแต่ละโมเดลแยกกัน
+- **โมเดล:** Live model ที่เลือก → `gemini-4-live` (โหมดปกติเร็วมาก และเลือกโหมด Thinking ผ่าน `thinkingConfig` ได้) → `gemini-3.8-live` → `gemini-3.1-flash-live-preview` → `gemini-4-live` (Thinking) → `gemini-3.8-live-extended-thinking` · โหมดแปลภาษาสดใช้ `gemini-4-live-translate` (fallback อัตโนมัติไป `gemini-3.5-live-translate-preview`) ครบทั้ง 4 สายเฟิร์มแวร์ (S3, P4, S3-mini, C3-mini) · งานข้อความใช้ `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` — แยกประเภท error (โควตา / server ล้น / key ผิด) และพักแต่ละโมเดลแยกกัน
 - **หน่วยความจำ:** บัฟเฟอร์เสียง, sprite จอ, frame WebSocket และบัฟเฟอร์ TLS ทั้งหมดอยู่ใน PSRAM — RAM ภายในเหลือ ~85 KB แม้ทำงานเต็มที่ · ตั้งแต่ T119 ออบเจกต์ TLS ทุกตัวไป PSRAM เมื่อ RAM ภายในเหลือ < 32 KB, JSON ที่แปลงระหว่างคุยและคิวอายุยาวอยู่ใน PSRAM, การจอง PSRAM ไม่ตกไปกิน 24 KB สุดท้ายของ RAM ภายใน และ OTA เช็ครายวันรอจน RAM ว่าง (`[Health]` กับ `diag` แสดงก้อนใหญ่สุด)
 - **โทเคน:** VAD ในเครื่อง, บีบอัด context และพักอัตโนมัติ ช่วยให้ใช้ต่ำกว่าลิมิต Live 65k โทเคน/นาที
 
