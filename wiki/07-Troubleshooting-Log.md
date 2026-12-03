@@ -16,6 +16,7 @@ This page documents common issues encountered during development and their solut
 
 | # | Issue | Category | Status |
 |---|-------|----------|--------|
+| T264 | [[#T264 ประหยัดแบตเตอรี่ทุกเฟิร์มแวร์โดยไม่ขัดขวางแจ้งเตือน (Wi-Fi Modem Sleep + CPU Scaling + PA Auto-Off + ปิดจอ dimlevel 0)]] | power / battery | ✅ S3 + P4 + S3-mini + C3-mini build ผ่านครบ 13 env · host tests 4,893 ✓ · แฟลช + วัดจริง 4 บอร์ด: COM3 (ES3C28P), COM10 (Spotpear 1.54), COM9 (Waveshare 1.54), COM5 (ESP32-P4 Zigbee) ผ่านครบ |
 | T263 | [[#T263 ES3C35P ลูกค้า: ทัชไม่ทำงาน + สแกนบอกว่าไม่ใช่ ES3C35P]] | touch / scan | 🔄 ตัวอ่านทัชตาม xiaozhi + คำสั่ง `touch` · สแกนปลดบัสค้าง (tests ผ่าน) · ยังไม่ได้ลองบนบอร์ดลูกค้า |
 | T262 | [[#T262 Flasher: สำรอง flash (stub) — attach ตอน stub รันล้ม]] | apps / flash | ✅ บอร์ดจริง (Waveshare 1.54) 16 MB ตรงกับ esptool · ยังไม่ได้กดในแอปจริง |
 | T261 | [[#T261 Flasher: รายงานสแกนไม่ขึ้นชื่อบอร์ด (Waveshare / Spotpear 1.54)]] | apps / scan | ✅ unit tests อ่านชื่อจากซอร์สเฟิร์มแวร์ทุกรุ่น · ยังไม่ได้สแกนบอร์ดจริงด้วยแอปใหม่ |
@@ -209,6 +210,52 @@ P4 แฟลช + ภาพหน้าจอ (แจ้ง 51 + ข้าม 18
 
 **บทเรียน:** อย่าอ่านไฟล์ / ทำงานหนักใน `draw()` — `UiManager::frame` วาดทุกเฟรม · บน S3 ก้อนหน่วยความจำเล็กๆ จำนวนมาก (`std::string`) กิน RAM ภายในที่ TLS ต้องใช้
 ถึงข้อมูลจะอยู่ใน PSRAM ก็ตาม · ยังเหลือ: tool `market_anticipation` action `summary` ยังสร้าง 240 มุมมองพร้อมเหตุผลครั้งเดียวตอนผู้ใช้ถาม (ใช้เหตุผลนับหมวด "ทำไมไม่แจ้ง") → แก้ใน T219
+
+---
+
+## T264 ประหยัดแบตเตอรี่ทุกเฟิร์มแวร์โดยไม่ขัดขวางแจ้งเตือน (Wi-Fi Modem Sleep + CPU Scaling + PA Auto-Off + ปิดจอ dimlevel 0)
+
+**อาการ (2026-12-03, ผู้ใช้):** แบตเตอรี่หมดเร็วมากบนบอร์ด ES3C28P (`COM3`) และ Spotpear 1.54 (`COM10`) — ต้องการประหยัดไฟให้มากที่สุด **ทุกเฟิร์มแวร์ที่มี** โดยต้องไม่ขัดขวางการแจ้งเตือน (เช่น `market_anticipation` เฝ้าคาดการณ์ล่วงหน้า, `price_alert`, นาฬิกาปลุก/แจ้งเตือนตามเวลา)
+
+**สาเหตุที่วัดได้ก่อนแก้บนบอร์ดจริง (`COM3` / `COM10`):**
+1. **`WiFi.setSleep(false)` ตลอด 24 ชม.** — วิทยุ Wi-Fi รับสัญญาณเต็มกำลังตลอดแม้เข้าโหมดพัก/นาฬิกา (~70–90 mA เฉพาะ Wi-Fi)
+2. **CPU ค้าง 240 MHz ตลอด** — prebuilt Arduino SDK ไม่มี `CONFIG_PM_ENABLE` (Auto Light Sleep ใช้ไม่ได้) แต่ไม่ได้ลดความถี่ CPU ขณะพัก
+3. **แอมป์ลำโพง (PA) เปิดค้างตลอดเวลา** หลังบูตแม้ไม่มีเสียงออก
+4. **Task `audioIn` กิน CPU 18–19% ตลอดแม้ปิดไมค์** — รัน FIR resampler 24→16 kHz ทั้งช่องไมค์และ echo-ref ทุกรอบ
+5. **จอ LCD + ไฟ Backlight + RGB LED เปิดตลอด** — วาดนาฬิกาซ้ำ ~1.8–1.9 fps แม้หน้าปัดไม่เปลี่ยน, ไม่มีโหมดปิดจอ (`dimlevel 0`), และ `ledTask` อัปเดต WS2812 ทุก 50 ms
+6. **สแกน Wi-Fi roaming ทุก 2 นาทีขณะหลับ** (ช่วงละ ~250 mA) และบนบอร์ดที่ไม่มี SD card (`COM10`, LittleFS) `updateInfo()` เรียก `LittleFS.usedBytes()` ทุก 1 วินาที ทำให้ `agent` กิน 8.4% + `ipc0` 3.8% ต่อเนื่อง
+
+**แก้ครบทั้ง 4 สายเฟิร์มแวร์ (`src/` S3 ทุกรุ่น, `firmware-p4/`, `firmware-s3-mini/`, `firmware-c3-mini/`):**
+- **Wi-Fi Modem Sleep (`WIFI_PS_MIN_MODEM`):** เปิด `WiFi.setSleep(true)` ขณะ `_sleeping` (ยกเว้นขณะสแกน Wi-Fi / วิทยุ / OTA / web tool / session เปิด) — TCP/WebSocket ของ `TvStream`, `price_alert`, `market_anticipation` ยังรับข้อมูลสดได้ต่อเนื่อง และปิด sleep ทันทีที่ตื่นหรือแจ้งเตือนดัง
+- **Dynamic CPU Scaling:** S3 ลด `240 → 160 MHz` (พัก+เปิดไมค์ฟังคำปลุก) → `80 MHz` (พัก+ปิดไมค์); C3 ลด `160 → 80 MHz` (APB 80 MHz คงเดิม USB/I2S/SPI/Wi-Fi ไม่สะดุด; P4 คงความถี่เดิมเพื่อไม่รบกวน MIPI-DSI/SDIO)
+- **PA Auto-Shutdown:** ปิดแอมป์ลำโพงตอนบูต เปิดก่อนเสียงออก 15 ms และปิดอัตโนมัติหลังเงียบ 2 วินาที (รองรับทั้งขา GPIO ตรง, GPIO 11 guard ของ C3, และ IO expander PCA9557 / TCA9555 ผ่าน `setPaHook`)
+- **Audio DSP Gate:** เมื่อ `!_captureOn` (ปิดไมค์) ข้าม FIR resampler ทั้งหมดใน `inLoop()`, และเมื่อเปิดไมค์ข้าม echo-ref resampler หลังลำโพงเงียบ 4 บล็อก
+- **Event-driven Clock + `dimlevel 0` (ปิดจอ 0%):** วาดหน้าปัดเฉพาะเมื่อ `clockSignature` เปลี่ยน (0 fps ระหว่างนาทีในธีมไม่มีวินาที, สูงสุด 1 fps ในธีมมีวินาที); `dimlevel 0` สั่งแผง LCD `SLPIN` + ปิดไฟจอ (บน OLED สั่ง Display OFF + Charge Pump OFF `0xAE, 0x8D, 0x10`) และปลุกทันทีเมื่อแตะ/กดปุ่ม/คำปลุก/แจ้งเตือน/SignalCard · ปิด RGB LED ระหว่าง `power_save`
+- **ลดงานเบื้องหลัง:** ขยายรอบ roaming scan เป็น 10 นาทีเมื่ออยู่เครือข่ายหลักและ RSSI ≥ −75 dBm · แคช `_storageFreeMb` 60 วินาที · `updateInfo()` 30 วิขณะพัก · `TvStream` idle poll 50 ms · เพิ่ม `cpu_mhz`, `wifi_ps`, `pa_on` ใน `diag`
+
+**ผลวัดจริงหลังแฟลช (`COM3` ES3C28P และ `COM10` Spotpear 1.54, `OANDA:XAUUSD` เฝ้าคาดการณ์สดเปิดอยู่):**
+
+| รายการ (Power Save ปิดไมค์) | COM3 ก่อน → หลัง | COM10 ก่อน → หลัง |
+|---|---|---|
+| `cpu_mhz` / `wifi_ps` / `pa_on` | 240 / false / true → **80 / true / false** | 240 / false / true → **80 / true / false** |
+| `audioIn` CPU | 18.2% @ 240 MHz → **0.7% @ 80 MHz** | 19.0% @ 240 MHz → **0.7% @ 80 MHz** |
+| `ui` CPU / FPS | 11.2% (1.9 fps) → **9.1% (1.1 fps)** / **0.0 fps (`dimlevel 0`)** | 10.6% (1.8 fps) → **0.9% (0.0 fps)** |
+| `agent` / `ipc0` CPU | 3.1% → **1.5%** | 8.4% / 3.8% → **4.4% / 1.7%** |
+| `IDLE0` / `IDLE1` | ~80% → **96.0% / 88.4% @ 80 MHz** | ~75% → **92.8% / 93.3% @ 80 MHz** |
+| สตรีมสด `OANDA:XAUUSD` (5 วิ) | ปกติ (`242 → 252 msg`, live) | ปกติ (`221 → 228 msg`, live + `[Antic]` verdict ผ่าน) |
+| เปิดไมค์ฟังคำปลุกขณะพัก | **160 MHz**, `wifi_ps=true`, `wake_dropped` delta = **0** | **160 MHz**, `wifi_ps=true`, `wake_dropped = 0` |
+| `tone` → เงียบ 2.5 วิ / `wake` | `pa_on: true → false` / `240 MHz, wifi_ps=false` | `pa_on: true → false` / `240 MHz, wifi_ps=false` |
+
+**ผลวัดจริงเพิ่มบนอีก 2 บอร์ด (2026-12-03):**
+- **`COM9` (`Waveshare ESP32-S3-Touch-LCD-1.54`, env `ws154`, เดิม 4.9.26 → 4.9.29):**
+  - Power Save (ปิดไมค์): `cpu_mhz` `240 → 80`, `wifi_ps: true`, `pa_on: false`, `audioIn` **`10.2% → 0.7%`**, `ui` **`11.6% (2.0 fps) → 4.0% (0.2 fps)`**, `agent` **`2.5% → 1.4%`**, `IDLE0` **`96.4%`**
+  - `dimlevel 0`: **`0.0 fps`** (SLPIN + ดับไฟจอ) · `tone` → เงียบ 2.6 วิ: `pa_on: true → false` · เปิดไมค์ฟังคำปลุก: **`160 MHz`**, `wifi_ps=true`, `wake_dropped` delta = **`0`** · `wake`: **`240 MHz`**, `wifi_ps=false`
+- **`COM5` (`Guition JC4880P443C` ESP32-P4, env `esp32p4-r3-zigbee`, เดิม 4.9.26 → 4.9.29):**
+  - Zigbee บน C6 กลับเข้าเครือข่ายเดิมอัตโนมัติ (`pan 0x95c5`, ch 15) + Gemini Live setup complete
+  - Power Save (ปิดไมค์): `wifi_ps: true`, `pa_on: false`, `heap 275 KB (min 208 KB)`, `uistat`: **`1.0 fps`** (draw 26.6 ms, push 7.9 ms)
+  - `dimlevel 0`: **`0.0 fps`** (draw 0.0 ms, push 0.0 ms, ปิดไฟจอ) · `tone` → เงียบ 2.6 วิ: `pa_on: true → false` · เปิดไมค์ฟังคำปลุก: `wifi_ps=true`, `wake_dropped` delta = **`0`** · `wake`: `wifi_ps=false`
+
+**Build & Tests:** host tests **4,893 checks, 0 failures** (tool JSON 18,356 B < 18.5 KB) · PlatformIO build ผ่านครบ **13 env** (`esp32s3`, `sp154`, `esp32s3-ble`, `es3c35p`, `jc3248w535`, `ws154`, `watcher`, `zhengchen`, `chdbox`, `esp32p4-r3`, `esp32p4-r3-zigbee`, `xh-s3e-ai`, `xmini-c3`) · รายละเอียด [[04-System-Architecture#การจัดการพลังงาน (Alert-Safe Power Save — T264)]]
 
 ---
 

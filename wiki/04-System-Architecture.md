@@ -138,6 +138,24 @@ Flash: firmware 1.24 MB จาก app partition 6.25 MB (`default_16MB.csv`, ร
 `SLEEP` (ปิด session หลังเงียบ, ตาหลับ Zzz, LED ม่วงหายใจ) และ `SETUP` (ยังไม่มี Wi-Fi/API key, ตา curious + เฟืองกะพริบ, LED ขาวกะพริบช้า)
 รายละเอียดโปรไฟล์ tools และ fallback: [[09-Assistant-Profiles-and-Tools]]
 
+---
+
+## การจัดการพลังงาน (Alert-Safe Power Save — T264)
+
+ออกแบบให้ประหยัดแบตเตอรี่สูงสุดระหว่างพัก/โหมดนาฬิกา **โดยไม่ขัดขวางการแจ้งเตือน** (`market_anticipation` สตรีมราคาสด `TvStream`, `price_alert`, นาฬิกาปลุก/แจ้งเตือนตามเวลา และคำปลุกเมื่อเปิดไมค์) ใช้งานครบทั้ง 4 สายเฟิร์มแวร์ (`src/` S3 ทุกรุ่น, `firmware-p4/`, `firmware-s3-mini/`, `firmware-c3-mini/`):
+
+| ส่วน | ขณะใช้งาน (Awake / Active) | ขณะพัก / โหมดนาฬิกา (`SLEEP` / Power Save) |
+|---|---|---|
+| **Wi-Fi Modem Sleep** | ปิด (`WiFi.setSleep(false)`) เพื่อ latency ต่ำสุด | เปิด `WIFI_PS_MIN_MODEM` (`WiFi.setSleep(true)`) เมื่อไม่สแกน/ไม่เปิดวิทยุ/ไม่อัปเดต OTA — TCP/WebSocket ของ `TvStream` และ `price_alert` ยังคงรับข้อมูลสดต่อเนื่อง (ปลุก Wi-Fi ทันทีเมื่อตื่น/มีแจ้งเตือน) |
+| **ความถี่ CPU (S3 / C3)** | S3 `240 MHz` · C3 `160 MHz` (P4 คงเดิมไม่ปรับ clock เพื่อกันกระทบ MIPI-DSI/SDIO) | S3 ลดเป็น `160 MHz` เมื่อฟังคำปลุก (ไมค์เปิด) และ `80 MHz` เมื่อปิดไมค์ · C3 ลดเป็น `80 MHz` (APB 80 MHz คงเดิม USB/I2S/SPI/Wi-Fi ไม่สะดุด) |
+| **แอมป์ลำโพง (PA)** | เปิดอัตโนมัติก่อนเสียงออก 15 ms (รองรับทั้งขา GPIO ตรง และ IO expander PCA9557 / TCA9555) | ปิดอัตโนมัติหลังเงียบ 2 วินาที (ไม่กินไฟ quiescent ระหว่างสแตนด์บาย) |
+| **Task `audioIn`** | ประมวลผล 24→16 kHz ปกติ (ข้าม echo-ref resampler เมื่อลำโพงเงียบ) | เมื่อปิดไมค์ ข้าม FIR resampler ทั้งหมด — ลดโหลดจาก ~18–19% เหลือ ~0.7% |
+| **จอ & UI + `dimlevel 0`** | เรนเดอร์เต็มเฟรมเรต | วาดเฉพาะเมื่อหน้าปัดเปลี่ยน (`clockSignature`: 0 fps ระหว่างนาทีในธีมที่ไม่มีวินาที, สูงสุด 1 fps ในธีมที่มีวินาที) · ตั้ง `dimlevel 0` ("ปิดจอ 0%") เพื่อดับไฟจอ + สั่งแผงจอ `SLPIN` (หรือปิด Charge Pump บน OLED) และปลุกจอทันทีเมื่อแตะ/กดปุ่ม/มีคำปลุก/มีแจ้งเตือน/SignalCard |
+| **ไฟ RGB LED** | แสดงสีตามสถานะ | ปิดไฟระหว่างโหมดประหยัดพลังงาน (ยกเว้น error หรือคำสั่งเปิดไฟค้าง) |
+| **Wi-Fi Roaming & Storage** | สแกน/รีเฟรชปกติ | สแกนหา Wi-Fi แรงกว่าทุก 10 นาทีเมื่ออยู่เครือข่ายหลักและสัญญาณดี (≥ −75 dBm) · แคชพื้นที่ว่าง LittleFS/SD 60 วิ (ตัดการสแกน flash ทุกวินาทีบนบอร์ดไม่มี SD) |
+
+ดูค่าสดผ่าน console `diag` (`cpu_mhz`, `wifi_ps`, `pa_on`), `tasks`, `uistat` และรายละเอียดผลวัดจริงใน [[07-Troubleshooting-Log#T264 ประหยัดแบตเตอรี่ทุกเฟิร์มแวร์โดยไม่ขัดขวางแจ้งเตือน (Wi-Fi Modem Sleep + CPU Scaling + PA Auto-Off + ปิดจอ dimlevel 0)]]
+
 ## โครงสร้างโค้ด
 
 ```
