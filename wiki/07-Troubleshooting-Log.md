@@ -16,6 +16,8 @@ This page documents common issues encountered during development and their solut
 
 | # | Issue | Category | Status |
 |---|-------|----------|--------|
+| T268 | [[#T268 ESP32-P4 (rev v3.2 / ECO7) อัปเดตผ่าน ESP32-AI-Flasher ไม่ได้ — แจ้ง "ไม่พบตารางพาร์ติชัน"]] | Flasher / ESP32-P4 / ROM | ✅ แก้ครบทั้ง 3 ตัว (`.exe` 2.6.1, `.apk` 2.5.1 / แอปใหญ่ 2.2.10, `esp_flash.py`) เพิ่ม `PowerOnFlash()` ก่อน `SPI_ATTACH` / `ReadJedec` · tests C# 59 + Android `:esp32` + Python 16 ผ่าน · **ทดสอบจริงบน `COM5` (`ESP32-P4 rev v3.2`):** อ่าน `app0 = 6,553,600 B (0x640000)` และ `JEDEC 0x184068 (16 MB Boya)` ผ่านครบ |
+| T267 | [[#T267 Xmini-C3 ส่ง setup ล้มเหลววนซ้ำ (`transport_poll_write(0)` / RAM 2 KB) + บอร์ดที่อัปเดตไม่รู้จัก tool SMC]] | Xmini-C3 / RAM / tools | ✅ แฟลช + ทดสอบจริงบน `COM6` (`Xmini-C3`) + `COM3` (`ES3C28P`) · host tests 4,902 ผ่าน · release v4.9.33 |
 | T266 | [[#T266 เพิ่มโมเดล Gemini 4 Live และ Gemini 4 Live Translate ครบทุกเฟิร์มแวร์ (S3 + P4 + S3-mini + C3-mini)]] | Live API / models / translate | ✅ build ผ่านครบ 4 สายเฟิร์มแวร์ (`src/`, `firmware-p4/`, `firmware-s3-mini/`, `firmware-c3-mini/`) · host tests **4,902 checks, 0 failures** · แฟลช + ทดสอบจริงกับ Google API บน `COM6` (`Xmini-C3`) และ `COM9` (`WS154`): `APITEST` HTTP 200 ทั้ง `gemini-4-live` และ `gemini-4-live-translate`, `ask` + `calculate` ผ่าน (0 กระตุก), `gemini-4-live` Thinking ผ่าน, `models/gemini-4-live-translate` + `live swap` + `live stop` ผ่านทั้งสองบอร์ด · **Android Personal AI Bot (`tools/mobile_app/`):** อัปเกรดเป็น `gemini-4-live` + `gemini-4-live-translate` (tests `composeApp` 709 + `esp32` 116 ผ่านทั้งหมด, build `PersonalAIBot-Mobile.apk` ✓) |
 | T265 | [[#T265 Spotpear 1.54 (sp154): แสดงไอคอนสถานะตลอดตอนตื่น + % แบตบนจอ 240×240 + แก้ OTA ล้มเหลวกลางคัน]] | UI / battery / OTA | ✅ แฟลช + วัดจริงบน COM10 (`sp154`): ภาพหน้าจอไอคอน 4 มุม + `%` แบตชัดทั้ง WaveOrb/Eyes, แบตชาร์จไต่ 4%→13% ปกติ, `ota check` ผ่าน 3/3 รอบแรกไม่ตัด 32 KB + `ota fetch` 4.93 MB ผ่านครบ 100% · host tests 4,893 ✓ |
 | T264 | [[#T264 ประหยัดแบตเตอรี่ทุกเฟิร์มแวร์โดยไม่ขัดขวางแจ้งเตือน (Wi-Fi Modem Sleep + CPU Scaling + PA Auto-Off + ปิดจอ dimlevel 0)]] | power / battery | ✅ S3 + P4 + S3-mini + C3-mini build ผ่านครบ 13 env · host tests 4,893 ✓ · แฟลช + วัดจริง 4 บอร์ด: COM3 (ES3C28P), COM10 (Spotpear 1.54), COM9 (Waveshare 1.54), COM5 (ESP32-P4 Zigbee) ผ่านครบ |
@@ -212,6 +214,35 @@ P4 แฟลช + ภาพหน้าจอ (แจ้ง 51 + ข้าม 18
 
 **บทเรียน:** อย่าอ่านไฟล์ / ทำงานหนักใน `draw()` — `UiManager::frame` วาดทุกเฟรม · บน S3 ก้อนหน่วยความจำเล็กๆ จำนวนมาก (`std::string`) กิน RAM ภายในที่ TLS ต้องใช้
 ถึงข้อมูลจะอยู่ใน PSRAM ก็ตาม · ยังเหลือ: tool `market_anticipation` action `summary` ยังสร้าง 240 มุมมองพร้อมเหตุผลครั้งเดียวตอนผู้ใช้ถาม (ใช้เหตุผลนับหมวด "ทำไมไม่แจ้ง") → แก้ใน T219
+
+---
+
+## T268 ESP32-P4 (rev v3.2 / ECO7) อัปเดตผ่าน ESP32-AI-Flasher ไม่ได้ — แจ้ง "ไม่พบตารางพาร์ติชัน"
+
+**วันที่:** 2026-12-04  
+**อาการ (รายงานจากผู้ใช้ + จำลองซ้ำบนบอร์ดจริง `COM5`):**
+- บอร์ด `JC4880P443C` (`ESP32-P4` ต่ออยู่ `COM5`, รันเฟิร์มแวร์ `v4.9.29`) สั่ง **อัปเดต** ผ่านแอป `ESP32-AI-Flasher` ไม่ได้ ขึ้นแจ้งเตือน `"ไม่พบตารางพาร์ติชันของ PersonalAIBot ในบอร์ด (บอร์ดใหม่ / เฟิร์มแวร์อื่น) — ใช้ \"ติดตั้งใหม่ทั้งหมด\""` ทั้งที่บอร์ดมีตารางพาร์ติชันครบปกติ (`app0 @ 0x10000, size = 0x640000 / 6.25 MB`)
+
+**สาเหตุที่แท้จริง (ตรวจจากซิลิคอนจริง + `esptool/targets/esp32p4.py`):**
+- ชิปบน `COM5` เป็น **`ESP32-P4 (revision v3.2)`** (ECO7, `EFUSE_BLOCK1` word 2 `0x5012D04C = 0x47054a32`, `rev = 302`, `EFUSE_RD_REPEAT_DATA1_REG 0x5012D034 = 0x0`)
+- ตั้งแต่ซิลิคอน **ECO6 (`v3.1`, rev `301`) และ ECO7 (`v3.2`, rev `302`)** เป็นต้นไป Espressif เปลี่ยนค่าเริ่มต้นในโหมด ROM download ให้**ปิดไฟเลี้ยง flash และ pad group ไว้ก่อน** (หลังเปลี่ยนค่าเริ่มต้น 1.8 V → 3.3 V)
+- ตัวแฟลชของเราทั้ง 3 ตัว (`tools/pc_flasher`, `tools/mobile_app/esp32`, `tools/pc_app/esp_flash.py`) สั่ง `SPI_ATTACH` และ `SPI_FLASH_MD5` / `ReadJedec` โดยไม่ได้เปิดไฟเลี้ยง flash ก่อน ทำให้ ROM อ่านได้ค่า 0 ล้วน (`md5(0x00 * 32) = 70bc8f4b...`) แทน MD5 จริงของ entry `app0` (`4b0b82fc...`) → `App0Size()` คืน `null` → ขึ้น `"ไม่พบตารางพาร์ติชัน"` และมีผลกับ **สแกนบอร์ด (JEDEC)** / **สำรอง flash** / **ติดตั้งใหม่ทั้งหมด** บน P4 ECO6/ECO7 ด้วย
+
+**การแก้ไข (เพิ่มลำดับ `PowerOnFlash()` ตามฮาร์ดแวร์ ESP32-P4 ECO6/ECO7 ครบทั้ง 3 ตัว):**
+1. **`tools/pc_flasher/Shared/EspFlash.cs` + `BoardScan.cs` (`ESP32-AI-Flasher.exe` `2.6.0 → 2.6.1`):**
+   - เพิ่ม `Loader.PowerOnFlash(int? chip)`: เช็กซิลิคอนจาก `0x5012D04C`; เฉพาะ `ESP32-P4` rev `301`/`302`:
+     - ถ้า `rev == 302` และ eFuse `DOWNLOAD_MODE_XPD_ON` (`0x5012D034` bit 16) ถูกเผาไว้ → เคลียร์เฉพาะบิต `PMU_DATE_FLASH_FORCE_ON` (`0x3`) ใน `0x501153FC` (แก้บั๊ก ROM ECO7 ตอนเข้า download รอบสอง)
+     - นอกนั้น → เปิด `LP_SYSTEM_REG_ANA_XPD_PAD_GROUP_REG` (`0x5011010C = 1`, รอ 10 ms) + ลำดับเปิด LDO flash (`0x501151BC` / `0x501151B8` / `0x501153FC`, รอ 1 ms / 2 ms)
+   - เรียก `PowerOnFlash()` ก่อน `AttachFlash()` / `ReadJedec()` ทั้ง 3 เส้นทาง: **Flash (อัปเดต + ติดตั้งใหม่ทั้งหมด)**, **Backup (สำรอง flash)** (จัดลำดับให้ `AttachFlash()` ก่อน `ReadJedec()` ด้วย), และ **BoardScan (สแกนบอร์ด)**
+2. **`tools/mobile_app/esp32/` (`EspLoader.kt`, `FlashJob.kt`, `BoardScan.kt`) (`ESP32-AI-Flasher.apk` `2.5.0 → 2.5.1`, แอปใหญ่ `2.2.9 → 2.2.10`):** พอร์ต `powerOnFlash()` + เรียกครบทั้ง 3 เส้นทางเหมือนกัน
+3. **`tools/pc_app/esp_flash.py`:** เพิ่ม `Loader.power_on_flash()` ก่อน `attach_flash()`
+
+**ผลทดสอบ (2026-12-04):**
+- **Unit tests (จำลอง `FlashNeedsPower` บน P4 ECO7 v3.2 + เคส `DOWNLOAD_MODE_XPD_ON` + P4 v1.3):** C# **59/59** ผ่าน · Android `:esp32` ผ่านครบ · Python **16/16** ผ่าน
+- **Build binaries:** `dist/ESP32-AI-Flasher.exe` (`2.6.1`, 326 KB) + `dist/ESP32-AI-Flasher.apk` (`2.5.1`, 921 KB) ผ่าน 0 errors
+- **ทดสอบจริงบน `COM5` (`ESP32-P4 rev v3.2`, อ่านอย่างเดียว + hard reset กลับเฟิร์มแวร์เดิม):**
+  - C# Flasher: `connect=True, chip=18 (ESP32-P4), app0=6553600 (0x640000), jedec=0x184068 (16 MB, Boya)` ✔
+  - Python `esp_flash.py`: `connect=True, chip_id=18 (ESP32-P4), app0_size=6553600 (0x640000)` ✔
 
 ---
 
