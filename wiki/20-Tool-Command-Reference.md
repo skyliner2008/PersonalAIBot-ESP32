@@ -36,10 +36,10 @@ ES3C28P มีได้สูงสุด 53 tool (+ Google Search ถ้าเ�
 | `zigbee` ⚙️ (T252) | ❌ | env `esp32p4-r3-zigbee` เท่านั้น (ทดลอง) | ❌ | ❌ |
 | `smart_home` ⚙️ ⏳ (T253 / T254 / T255) | ✅ เมื่อตั้งรหัส Tuya (`tuya set`) — S3 ทุกรุ่น (T254) | ✅ เมื่อตั้งรหัส Tuya (`tuya set`) | ❌ | ✅ เมื่อตั้งรหัส Tuya (T255 — ปิด session Live ระหว่างถาม) |
 
-`smart_home` — สวิตช์ / ปลั๊ก / หลอดไฟ Wi-Fi ในบัญชี Smart Life ผ่าน Tuya Cloud ([[19-ESP32-P4-JC4880P443C#T253 — สวิตช์ Wi-Fi ของ Smart Life ให้ AI สั่ง: tool `smart_home` ผ่าน Tuya Cloud (ผู้ใช้ 2026-11-29)]] มีขั้นตอนตั้งค่า):
-**`action`** list / set / read / status, `name`, `value` (on/off/toggle), `channel` (0 = ทุกช่อง), `code` (ฟังก์ชันอื่น)
-- 🗣️ "มีอุปกรณ์ Smart Life อะไรบ้าง" · "ปิดสวิตช์ไฟห้องนั่งเล่นช่อง 2" · "เปิดไฟหน้าบ้านทุกช่อง" · "ปลั๊กตู้เย็นกินไฟเท่าไหร่"
-- 💻 `tuya set <Access ID> <Access Secret> sg` · `tool smart_home {"action":"list"}` · `tool smart_home {"action":"set","name":"ไฟหน้าบ้าน","value":"on","channel":0}`
+`smart_home` — สวิตช์ / ปลั๊ก / หลอดไฟ Wi-Fi / แอร์ & รีโมต Smart IR ในบัญชี Smart Life ผ่าน Tuya Cloud ([[19-ESP32-P4-JC4880P443C#T253 — สวิตช์ Wi-Fi ของ Smart Life ให้ AI สั่ง: tool `smart_home` ผ่าน Tuya Cloud (ผู้ใช้ 2026-11-29)]] · T270):
+**`action`** list / set / read / status, `name`, `value` (on/off/toggle), `channel` (1–8, 0 = ทุกช่อง), `brightness` (0–100%), `color` (แดง/เขียว/น้ำเงิน/#RRGGBB หรือ warm/neutral/cool/2700K–6500K), `temperature` (16–30 °C), `mode` (cool/heat/auto/fan/dry), `fan` (auto/low/medium/high), `code` (รหัส DP หรือปุ่มรีโมต IR จาก `read`)
+- 🗣️ "มีอุปกรณ์ Smart Life อะไรบ้าง แต่ละตัวสั่งอะไรได้" · "ปิดสวิตช์ไฟห้องนอนช่อง 2" · "ปรับหลอดไฟ LED-E27-wifi เป็นสีวอร์มไวท์ สว่าง 50%" · "เปลี่ยนไฟ LED เป็นสีน้ำเงิน" · "เปิดแอร์ 25 องศา โหมดเย็น ลมเบา" · "ปิดแอร์"
+- 💻 `tuya set <Access ID> <Access Secret> sg` · `tool smart_home {"action":"list"}` · `tool smart_home {"action":"set","name":"LED-E27-wifi","color":"warm","brightness":50}` · `tool smart_home {"action":"set","name":"Air","mode":"cool","temperature":25,"fan":"low"}`
 
 `zigbee` — อุปกรณ์ Zigbee ที่จับคู่กับ coordinator บน C6 ของบอร์ด P4 ([[19-ESP32-P4-JC4880P443C#T252 — ให้ AI จับคู่และสั่งอุปกรณ์ Zigbee: tool `zigbee` (ทดลอง, ผู้ใช้ 2026-11-29)]]):
 **`action`** pair / stop_pair / list / set / read / rename / remove / notify / status, `name`, `value`, `brightness`, `color`, `channel`, `seconds`

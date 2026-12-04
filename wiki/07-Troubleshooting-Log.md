@@ -16,6 +16,7 @@ This page documents common issues encountered during development and their solut
 
 | # | Issue | Category | Status |
 |---|-------|----------|--------|
+| T269 | [[#T269 โหมดแปลภาษา (Gemini 4 Live Translate) แปลประโยคเก่าซ้ำ + เสียงเปลี่ยนชาย/หญิงไปมา]] | Live Translate / Gemini 4 / P4+S3+mini+Android | ✅ พบต้นเหตุทั้งสองอาการร่วมกัน: (1) `models/gemini-4-live-translate` เมื่อไม่ใส่ `speechConfig` จะใช้ instant voice replication ซึ่งเก็บคลิปเสียงก่อนหน้าเป็น reference แล้วหลอนนำประโยคเก่ามาแปลซ้ำเมื่อเจอเสียงรบกวน/ช่วงเงียบ และ `audioStreamEnd` ยิ่งกระตุ้นให้ซ้ำ/ค้าง (7/10 รอบ) · (2) `3.5-live-translate-preview` ไม่รองรับล็อกเสียง ทำให้เสียงเปลี่ยนชาย/หญิง/สำเนียงไปมาตามเสียงไมค์ → **แก้:** ใช้ `models/gemini-4-live-translate` พร้อมล็อกเสียงพรีเซ็ต (`speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName` = เสียงผู้ช่วยที่ตั้งไว้ เช่น `Aoede`/`Charon` — ปิด voice replication) + ไม่ส่ง `audioStreamEnd` ให้รุ่น 4 (คง `audioStreamEnd` ไว้เฉพาะประชุม/ฝึกออกเสียง และ fallback 3.5 โดยต้องมีเสียงพูด `>= 3` ก้อน) → ทดสอบ A/B 8 รอบ: **หลอนซ้ำ 0/8, เสียงนิ่งตลอด (`Aoede 171–193 Hz`, `Charon 122–139 Hz`)** · ครบ 4 สายเฟิร์มแวร์ + แอป Android · host tests 4,902 + Android 709 + build 4 เฟิร์มแวร์ + แฟลชทดสอบจริงบน `COM5` ผ่าน |
 | T268 | [[#T268 ESP32-P4 (rev v3.2 / ECO7) อัปเดตผ่าน ESP32-AI-Flasher ไม่ได้ — แจ้ง "ไม่พบตารางพาร์ติชัน"]] | Flasher / ESP32-P4 / ROM | ✅ แก้ครบทั้ง 3 ตัว (`.exe` 2.6.1, `.apk` 2.5.1 / แอปใหญ่ 2.2.10, `esp_flash.py`) เพิ่ม `PowerOnFlash()` ก่อน `SPI_ATTACH` / `ReadJedec` · tests C# 59 + Android `:esp32` + Python 16 ผ่าน · **ทดสอบจริงบน `COM5` (`ESP32-P4 rev v3.2`):** อ่าน `app0 = 6,553,600 B (0x640000)` และ `JEDEC 0x184068 (16 MB Boya)` ผ่านครบ |
 | T267 | [[#T267 Xmini-C3 ส่ง setup ล้มเหลววนซ้ำ (`transport_poll_write(0)` / RAM 2 KB) + บอร์ดที่อัปเดตไม่รู้จัก tool SMC]] | Xmini-C3 / RAM / tools | ✅ แฟลช + ทดสอบจริงบน `COM6` (`Xmini-C3`) + `COM3` (`ES3C28P`) · host tests 4,902 ผ่าน · release v4.9.33 |
 | T266 | [[#T266 เพิ่มโมเดล Gemini 4 Live และ Gemini 4 Live Translate ครบทุกเฟิร์มแวร์ (S3 + P4 + S3-mini + C3-mini)]] | Live API / models / translate | ✅ build ผ่านครบ 4 สายเฟิร์มแวร์ (`src/`, `firmware-p4/`, `firmware-s3-mini/`, `firmware-c3-mini/`) · host tests **4,902 checks, 0 failures** · แฟลช + ทดสอบจริงกับ Google API บน `COM6` (`Xmini-C3`) และ `COM9` (`WS154`): `APITEST` HTTP 200 ทั้ง `gemini-4-live` และ `gemini-4-live-translate`, `ask` + `calculate` ผ่าน (0 กระตุก), `gemini-4-live` Thinking ผ่าน, `models/gemini-4-live-translate` + `live swap` + `live stop` ผ่านทั้งสองบอร์ด · **Android Personal AI Bot (`tools/mobile_app/`):** อัปเกรดเป็น `gemini-4-live` + `gemini-4-live-translate` (tests `composeApp` 709 + `esp32` 116 ผ่านทั้งหมด, build `PersonalAIBot-Mobile.apk` ✓) |
@@ -214,6 +215,41 @@ P4 แฟลช + ภาพหน้าจอ (แจ้ง 51 + ข้าม 18
 
 **บทเรียน:** อย่าอ่านไฟล์ / ทำงานหนักใน `draw()` — `UiManager::frame` วาดทุกเฟรม · บน S3 ก้อนหน่วยความจำเล็กๆ จำนวนมาก (`std::string`) กิน RAM ภายในที่ TLS ต้องใช้
 ถึงข้อมูลจะอยู่ใน PSRAM ก็ตาม · ยังเหลือ: tool `market_anticipation` action `summary` ยังสร้าง 240 มุมมองพร้อมเหตุผลครั้งเดียวตอนผู้ใช้ถาม (ใช้เหตุผลนับหมวด "ทำไมไม่แจ้ง") → แก้ใน T219
+
+---
+
+## T269 โหมดแปลภาษา (Gemini 4 Live Translate) แปลประโยคเก่าซ้ำ + เสียงเปลี่ยนชาย/หญิงไปมา
+
+**วันที่:** 2026-12-04  
+**อาการ (รายงานจากผู้ใช้ + log จริงจาก `COM5` `JC4880P443C` `ESP32-P4`):**
+1. หลังอัปเดต `COM5` เป็น `v4.9.34` (`models/gemini-4-live-translate`, ไม่ส่ง `speechConfig`, ส่ง `audioStreamEnd`) ในทิศ `en → th` หลังพูด `"How are you today?"` เมื่อผู้ใช้พูดประโยคใหม่ 3 ครั้ง (`14:58:15`, `14:58:23`, `14:58:44` แม้คั่นด้วย `"I'm fine. Thank you. And you?"` แล้ว) โมเดลกลับหลอนถอดเป็น `"How are you today?"` และแปลซ้ำประโยคเดิมทั้ง 3 ครั้ง (ฝั่งบอร์ดปกติทุกอย่าง: `up ~44.5 KB/s`, `down ~47.9 KB/s`, `dropped 0`, `speaker ref 0.0000`)
+2. เมื่อลองถอยกลับไป `models/gemini-3.5-live-translate-preview` อาการแปลซ้ำหาย แต่ผู้ใช้พบว่า **เสียง AI ตอนแปลเปลี่ยนไปมา ชายบ้าง หญิงบ้าง สำเนียงเปลี่ยนบ้าง**
+
+**สาเหตุที่แท้จริง (ทดสอบ A/B ผ่าน Python WebSocket ตรงกับ Google Live API โดยไม่ผ่าน ESP32):**
+1. **ทำไมเสียงเปลี่ยนชาย/หญิง/สำเนียง:** ทั้ง `3.5-live-translate-preview` และ `4-live-translate` (เมื่อไม่ส่ง `speechConfig`) ใช้ **instant voice replication** เลียนเสียงจากคลิปไมค์สด ซึ่งเสียงจากไมค์บอร์ด + เสียงห้องทำให้โมเดลเดาเพศ/สำเนียงคลาดเคลื่อนหลังช่วงเงียบ · รุ่น **3.5 ไม่รองรับล็อกเสียง** (วัด pitch จริงเมื่อส่ง `Aoede` vs `Charon` ได้ `109 Hz` vs `104 Hz` เสียงชายเท่าเดิม เปลี่ยนแค่คำลงท้าย `ค่ะ/ครับ`) แต่รุ่น **4 รองรับ `speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName`** (วัด pitch จริง: `Aoede = 171–193 Hz` หญิงนิ่งตลอด, `Charon = 122–139 Hz` ชายนิ่งตลอด)
+2. **ทำไมรุ่น 4 หลอนแปลประโยคเก่าซ้ำ (`"How are you today?"`):**
+   - เมื่อ **ไม่ล็อกเสียง** (เปิด instant voice replication) รุ่น 4 เก็บคลิปเสียงก่อนหน้าเป็น reference ของ voice cloner แล้วหลอนเอาเนื้อความเก่ามาปน/แปลทับประโยคใหม่ (`"I am fine, thank you, and you?"` → `"How are you today?"`) หรือค้างเงียบ **ล้มเหลว 7/10 รอบ**
+   - เมื่อส่ง **`audioStreamEnd: true`** ให้รุ่น 4 (ทั้งที่รุ่น 4 เป็น continuous streaming และเอกสารทางการไม่ได้ให้ส่ง) แม้จะล็อกเสียง `Aoede` แล้วก็ยังหลอนซ้ำประโยคเก่าได้
+   - เมื่อ **ล็อกเสียงด้วย `prebuiltVoiceConfig` (ปิด voice replication) + ไม่ส่ง `audioStreamEnd`** ให้ `models/gemini-4-live-translate`: ทดสอบซ้ำ **8 รอบ** (ทั้งชุด noise burst / bandpass / clipped และชุด soft+noise) → **หลอนแปลประโยคเก่าซ้ำ 0/8 รอบ** และเสียงคงที่ 100%
+
+**การแก้ไข (ครบทั้ง 4 สายเฟิร์มแวร์ + แอป Android):**
+1. **ใช้ `models/gemini-4-live-translate` เป็นหลักพร้อมล็อกเสียงพรีเซ็ตตามเสียงผู้ช่วย (`_cfg.voice` / `settings.voiceName`)** ผ่าน `generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName` (คง fallback อัตโนมัติไป `models/gemini-3.5-live-translate-preview` โดยไม่ส่ง `speechConfig` ตอน fallback):
+   - P4: `firmware-p4/src/agent/AgentLiveModes.cpp`, `AgentSession.cpp`, `AgentController.h`
+   - S3: `src/agent/AgentLiveModes.cpp`, `AgentSession.cpp`, `AgentController.h`
+   - S3-mini & C3-mini: `firmware-s3-mini/src/agent/AgentLiveTranslate.cpp`, `firmware-c3-mini/src/agent/AgentLiveTranslate.cpp` + `AgentSession.cpp`
+   - Android: `tools/mobile_app/composeApp/.../ModelConfig.kt`, `LiveSpecialistService.kt`, `SpecialistSessionController.kt`, `JarvisViewModel.kt`, `TranslateScreen.kt` + unit tests
+2. **ไม่ส่ง `audioStreamEnd: true` เมื่อใช้ `models/gemini-4-live-translate`:**
+   - P4 & S3 (`AgentMic.cpp`): ส่ง `audioStreamEnd` เฉพาะโหมดประชุม/ฝึกออกเสียง (`transcribe-live`) และตอน fallback ไป `3.5-live-translate-preview` เท่านั้น พร้อมกันเสียงรบกวนสั้นๆ (`_liveVoiced >= 3`, `>= 120 ms`)
+   - S3-mini & C3-mini (`AgentMic.cpp`): ข้าม `sendAudioStreamEnd()` ใน `endUtterance()` เมื่อรัน `gemini-4-live-translate` (มี 1.5 s VAD hangover ปิดท้ายประโยคอยู่แล้ว)
+
+**ผลทดสอบ (2026-12-04):**
+- **Host unit tests:** `4,902 checks, 0 failures` (tool declarations `18,383 B < 18.5 KB`)
+- **Android unit tests (`:composeApp:testDebugUnitTest`):** `709 tests, 0 failures, 0 errors`
+- **Build ครบ 4 สายเฟิร์มแวร์:** `firmware-p4` (`esp32p4-r3`), `src` (`esp32s3`), `firmware-s3-mini` (`xh-s3e-ai`), `firmware-c3-mini` (`xmini-c3`) ผ่านทั้งหมด
+- **แฟลช + ทดสอบจริงบน `COM5` (`JC4880P443C`, `ESP32-P4 rev v3.2`):**
+  - `tool use_tool live_translate` (`th → en`) → `[Live] setup: models/gemini-4-live-translate -> en, voice Aoede` → `translate session ready` ✓
+  - `live swap` (`en → th`) → `[Live] setup: models/gemini-4-live-translate -> th, voice Aoede` → `translate session ready` ✓
+  - `live stop` → กลับมา `gemini-4-live, resumed session` → `sleep` ✓
 
 ---
 
