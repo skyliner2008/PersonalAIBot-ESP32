@@ -67,7 +67,7 @@ P1.4 แอมป์ · P1.6 Grove · P1.7 ตัวแบ่งแรงดั�
   ตัดไฟทุกราง, SYSTEM สุดท้าย; ยังติดอยู่ = เสียบ USB → deep sleep รอกดปุ่ม knob ผ่าน INT ของ expander)
 - **SD:** `SD_1BIT_ONLY` (เหมือน JC3248W535) + ยก CS ของ Himax (21) ขึ้นก่อน
 - **Flash:** ใช้เป็น 16 MB (พาร์ทิชันเดียวกับบอร์ด S3 ทุกตัว — OTA ข้ามรุ่นได้เหมือนเดิม; 16 MB บนไม่ได้ใช้)
-- ไม่มีหน้าปัดรถ (`VEHICLE_DASH=0`, ตัด `vehicle/*`, `DashScreen`, `Eyes` ออกเหมือน ws154)
+- ไม่มีหน้าปัดรถ (T271: ถอดออกทุกบอร์ดแล้ว — เดิม `VEHICLE_DASH=0`, ตัด `vehicle/*`, `DashScreen`, `Eyes` ออกเหมือน ws154)
 - ขนาด (2026-11-22): Flash 93.8% (`firmware.bin` 5,014,224 B จาก app slot 5,242,880) · RAM static 92 KB · build `esp32s3` / `ws154` /
   `jc3248w535` ยังผ่าน, host tests 4,677 checks ผ่าน
 - **Flasher (T233):** ESP32-AI-Flasher.exe **2.2.6** สแกนแล้วขึ้น "✔ ชิปบนบอร์ดตรงกับ SenseCAP Watcher" เมื่อ TCA9555 (0x21) หรือ ES8311 (0x18) ตอบที่

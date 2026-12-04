@@ -24,10 +24,10 @@ ES3C28P มีได้สูงสุด 53 tool (+ Google Search ถ้าเ�
 
 | Tool | ES3C28P (S3) | ESP32-P4 | XH-S3E-AI | Xmini-C3 |
 |---|---|---|---|---|
-| สูงสุดที่ประกาศได้ | 49 | 52 | 47 | 44 |
+| สูงสุดที่ประกาศได้ | 48 (T271: −`vehicle`) | 52 | 47 | 44 |
 | `play_radio`, `stop_radio` | ✅ | ✅ | ✅ | ❌ |
 | `control_led` | ✅ | ❌ (ไม่มี LED) | ✅ | ❌ |
-| `vehicle` | ✅ | ❌ | ❌ | ❌ |
+| ~~`vehicle`~~ (ถอดออก T271) | ❌ | ❌ | ❌ | ❌ |
 | `navigate` ⚙️ | ✅ | ❌ | ✅ | ✅ |
 | `market_anticipation` | ✅ | ✅ | ❌ | ❌ |
 | `set_expression` | ❌ (T140) | ✅ | ❌ | ❌ |
@@ -184,7 +184,7 @@ Xmini-C3: `water` ต้องระบุจังหวัด, `market_sentime
 | Tool | มีเมื่อ | ทำอะไร | พารามิเตอร์ |
 |---|---|---|---|
 | `device` | มี `agent/devices.json` (wiki 15) | อ่าน / สั่งรีเลย์ dimmer เซนเซอร์ | **action** (list / read / set), name, value (on / off / 0-100) |
-| `vehicle` | เฟิร์มแวร์ที่มีหน้าปัด (**เฉพาะ ES3C28P**) | หน้าปัดรถ OBD-II / K-Line | **action** (status / scan / explain / clear_codes / open / close / set_source), source (off / sim / touch / kline / obd_ble / obd_uart / serial / phone / replay), code |
+| ~~`vehicle`~~ | **ไม่มีแล้วทุกบอร์ด (T271)** — ซอร์สเก่าอยู่ใน branch `smart-gauge` | หน้าปัดรถ OBD-II / K-Line | **action** (status / scan / explain / clear_codes / open / close / set_source), source (off / sim / touch / kline / obd_ble / obd_uart / serial / phone / replay), code |
 | `navigate` | จับคู่แอปมือถือแล้ว (wiki 18) — **เฉพาะ ESP32-S3** (P4 ถอดออก T151) | Google Maps บนมือถือ | **action** (go / stop / status / where), to |
 
 - 🗣️

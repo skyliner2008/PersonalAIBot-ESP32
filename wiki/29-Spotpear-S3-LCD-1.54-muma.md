@@ -40,7 +40,7 @@ status: active — flashed on the user's board (COM10): boots, ES8311 + mic + ba
 ## เฟิร์มแวร์ (`BOARD_SP154`)
 
 - **UI 240×240 ชุดเดียวกับ Waveshare 1.54** (`LCD_SQUARE_PANEL`): หน้าคลื่นเสียง / ดวงตา, เมนูแบบ smartwatch, เครื่องเล่นเพลง smartwatch · ไม่มี IMU
-  (ไม่มีเมนูหมุนจอตามท่าวาง — หมุน 180° ได้จาก "rotation") · ไม่มีหน้าปัดรถ (`VEHICLE_DASH 0`, ไม่ build `vehicle/*`)
+  (ไม่มีเมนูหมุนจอตามท่าวาง — หมุน 180° ได้จาก "rotation") · ไม่มีหน้าปัดรถ (T271: ถอดออกทุกบอร์ดแล้ว)
   - **รุ่นไม่มีทัช (T265):** แสดงไอคอนสถานะ 4 มุม (Wi-Fi, เฟือง, แบตพร้อมตัวเลข `%`, กระดิ่งแจ้งเตือน) **ตลอดเวลาขณะที่ AI ตื่น** (`FaceScreen::setAlwaysShowStatus(!gSpTouch)`) และซ่อนเมื่อหลับ/พักนาฬิกา · แสดงตัวเลข `%` แบตใต้ไอคอนแบตในมุมซ้ายล่าง (0–100%, สีเขียวเมื่อชาร์จ/USB) ทั้ง `sp154` และ `ws154`
 - จอ: `src/display/LGFX_SP154.hpp` — init แบบ esp_lcd ของ xiaozhi (SLPOUT / VCOMS 38h / NORON / DISPON) ไม่ใช้ gamma ของ LovyanGFX
 - เสียง: ทางเดียวกับ ES3C28P (ไมค์ ES8311 + เสียงอ้างอิงตัดเสียงสะท้อนจาก DAC loopback reg 0x44)

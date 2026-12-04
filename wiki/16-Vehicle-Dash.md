@@ -1,13 +1,31 @@
 ---
 tags: [vehicle, dash, obd, elm327, ble, kline, honda, motorcycle, car, simulator, dtc, diagnostics]
 created: 2026-10-18
-updated: 2026-10-27
-status: active
+updated: 2026-12-05
+status: archived
 ---
 
-# 16 — หน้าปัดรถ (รถยนต์ + มอเตอร์ไซค์)
+# 16 — หน้าปัดรถ (รถยนต์ + มอเตอร์ไซค์) — 🗄️ ถอดออกแล้ว (T271)
 
-> **เฉพาะบอร์ด ES3C28P (`src/`)** — ตรวจแล้ว 2026-11-11 (T186): `firmware-p4/` ไม่มีโค้ดหน้าปัด/OBD เลย (tool บนบอร์ด P4 จริง
+> **T271 (2026-12-05) ถอด Smart Gauge ออกจากทุกบอร์ด — หน้านี้เป็นบันทึกของฟีเจอร์เดิม**
+> ผู้ใช้: "เก็บซอร์สเวอร์ชั่นที่มี Smart Gauge ไว้ แยกไว้ต่างหาก เผื่อไว้ใช้ในอนาคต แล้วเอาตัว Smart Gauge ออกจากทุกบอร์ด"
+>
+> **ซอร์สที่เก็บไว้:** git branch **`smart-gauge`** (ในเครื่องเท่านั้น — โค้ดไม่ขึ้น GitHub, T178) = commit `c3c7b24` (v4.9.35, T270)
+> ซึ่งเป็นเวอร์ชันสุดท้ายที่มีหน้าปัดบน ES3C28P / ES3C35P / JC3248W535 / Zhengchen / CHD box · build ได้ทันที
+> - ดู / build: `git worktree add ../ESP32-AI-smart-gauge smart-gauge` แล้ว `cd ../ESP32-AI-smart-gauge` → `pio run` (ไม่แตะ `main`)
+> - ดึงไฟล์กลับมาใส่ `main`: `git checkout smart-gauge -- src/vehicle src/ui/DashScreen.cpp src/ui/DashScreen.h` (+ `tools/obd_log.py`,
+>   `tools/dash_preview/`, `host_tests/test_vehicle.cpp`, `host_tests/test_obd.cpp`) แล้วต่อสายกลับใน `main.cpp` / `SettingsScreens.cpp` /
+>   `FaceScreen` / `AgentDevice.cpp` / `AgentTools.*` / `platformio.ini` ตาม `git diff smart-gauge main`
+> - ห้ามลบ branch นี้ · ห้าม push (hook `pre-push` ปฏิเสธอยู่แล้ว)
+>
+> **ที่ถอดออก (ทุกเฟิร์มแวร์):** `src/vehicle/` ทั้งโฟลเดอร์ (DashModel, SimEngine, Elm327, Obd, HondaKline, VehicleHealth, Vehicle, VehicleLink, ObdLog,
+> VehicleLog), `src/ui/DashScreen.*`, tool `vehicle` (+ ฟังก์ชันว่างใน `firmware-s3-mini` / `firmware-c3-mini`), คำเตือนเครื่องร้อน/ไม่ชาร์จ,
+> console `dash` / `obdlog`, เมนู "หน้าปัดรถ" (หมวด "วิทยุ & รถ" → "วิทยุ / เพลง"), ปุ่มหน้าปัดบนหน้าหลัก (ปุ่ม ♫ ย้ายไปมุมขวาล่าง, ปุ่มภาษาเลื่อนตาม),
+> แฟล็ก `VEHICLE_DASH` / `VEHICLE_BLE`, env `esp32s3-ble`, `tools/obd_log.py`, `tools/dash_preview/`, host tests ของหน้าปัด/OBD
+> · P4 ไม่มีโค้ดหน้าปัดอยู่แล้วตั้งแต่ T149 · การนำทางจากมือถือ (wiki 18) ยังอยู่ · ค่าตั้งหน้าปัดใน NVS ของบอร์ดที่เคยใช้ค้างไว้เฉยๆ ไม่มีผล
+> · **เนื้อหาด้านล่างทั้งหมด = ฟีเจอร์ก่อน T271** (อ้างอิงเมื่อจะนำกลับมาใช้)
+
+> **เฉพาะบอร์ด ES3C28P (`src/`)** (ก่อน T271) — ตรวจแล้ว 2026-11-11 (T186): `firmware-p4/` ไม่มีโค้ดหน้าปัด/OBD เลย (tool บนบอร์ด P4 จริง
 > 49 ตัว ไม่มี `vehicle`) · บอร์ดจิ๋ว (`firmware-s3-mini/`, `firmware-c3-mini/`) ไม่มีโฟลเดอร์ `vehicle/` และ `vehicleEnabled()`
 > คืน false → ไม่ประกาศ tool `vehicle` (เหลือแค่ฟังก์ชันว่างที่คืน "the vehicle dash is not installed on this board") ·
 > บอร์ด ES3C28P จริง (v4.9.0) ประกาศ `vehicle` ตามปกติ

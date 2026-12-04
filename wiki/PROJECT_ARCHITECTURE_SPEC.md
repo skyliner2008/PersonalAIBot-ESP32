@@ -241,10 +241,8 @@ ESP32-AI/
 │   ├── memory/             MemoryStore, EpisodicLog, TextFeatures, AppendSink, AsyncFileSink
 │   ├── system/             I2cBus, Storage
 │   ├── util/               Utf8, Base64, TextWrap, TimeFmt, JsonFrame, PsramAlloc, JsonAlloc
-│   ├── phone/              แอปมือถือ (T083): PhoneProtocol (ข้อความ, TurnAnnouncer), PhoneLink (USB / Wi-Fi, จับคู่, handshake HMAC)
-│   └── vehicle/            หน้าปัดรถ (T076): VehicleData, DashModel, SimEngine, Elm327, HondaKline, Vehicle (task), VehicleLink (UART; BLE เฉพาะ env `esp32s3-ble`, T078 / T113)
-│                           + T112: Obd (PID 0100→01C0, รหัสปัญหา + ความหมาย, VIN, freeze frame, หลายเฟรม), VehicleHealth (สุขภาพรถ + ทริป กม./ลิตร)
-│                           + T115: ObdLog (รูปแบบ log + เล่นย้อนหลัง), VehicleLog (log ลง SD card agent/obdlog)
+│   └── phone/              แอปมือถือ (T083): PhoneProtocol (ข้อความ, TurnAnnouncer), PhoneLink (USB / Wi-Fi, จับคู่, handshake HMAC)
+│                           (T271: vehicle/ หน้าปัดรถ ถอดออกทุกบอร์ด — ซอร์สเก่าใน branch `smart-gauge`)
 ├── host_tests/     test_main.cpp, run_tests.bat
 ├── tools/          gen_thai_font.py, gen_root_ca.py
 │   ├── pc_app/     esp32_ai_studio.py (ESP32-AI Studio), run_studio.bat, requirements.txt
@@ -323,7 +321,7 @@ ESP32-AI Flasher สำหรับ Windows (T199): `tools/pc_flasher` C# WPF �
 
 - **นำทาง (T083):** แอปส่ง GPS 1 Hz + จุดเลี้ยวจากการแจ้งเตือนของ Google Maps ให้บอร์ด (`phone {...}`) ทาง USB หรือ Wi-Fi
   (บอร์ดต่อ TCP 47800 ไปที่ gateway = hotspot มือถือ / IP ที่แอปประกาศทาง UDP 47801; ทั้งสองฝั่งพิสูจน์ token ที่จับคู่ทาง USB ด้วย HMAC-SHA256 + nonce — v2: บอร์ดพิสูจน์ก่อน แล้วทุกบรรทัดมีตราประทับ HMAC ของ session, T090)
-  · บอร์ด: แหล่งหน้าปัด "GPS มือถือ", `NavScreen` + แถบบนหน้าปัด, tool `navigate` (go/stop/status/where → `PHONE {...}` → แอปเปิด/ปิด Google Maps),
+  · บอร์ด: `NavScreen` (แหล่งหน้าปัด "GPS มือถือ" + แถบบนหน้าปัด ถอดออกพร้อมหน้าปัดใน T271), tool `navigate` (go/stop/status/where → `PHONE {...}` → แอปเปิด/ปิด Google Maps),
   AI พูดเตือนก่อนเลี้ยว (`TurnAnnouncer`: ~20 วิล่วงหน้า, ครั้งเดียวต่อจุด) · แผนและข้อจำกัด: `wiki/18-Phone-Link-Navigation-Plan.md`
 
 รายละเอียด: `wiki/17-Mobile-Flasher.md`

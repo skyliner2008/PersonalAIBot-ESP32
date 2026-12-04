@@ -79,7 +79,7 @@ status: active
 | 27 | `mute_microphone` | ปิดไมค์ | ☑️ | ☑️ | ☑️ | ☑️ |
 | | **ฮาร์ดแวร์ / รถ / มือถือ** | | | | | |
 | 28 | `device` | รีเลย์ dimmer เซนเซอร์ที่ต่อเพิ่ม | ⚙️ ⁵ | ⚙️ ⁵ | ⚙️ ⁵ | ⚙️ ⁵ |
-| 29 | `vehicle` | หน้าปัดรถ OBD-II / K-Line | ✅ | ❌ | ❌ | ❌ |
+| 29 | ~~`vehicle`~~ | หน้าปัดรถ OBD-II / K-Line — **ถอดออกทุกบอร์ดใน T271** | ❌ | ❌ | ❌ | ❌ |
 | 30 | `navigate` | นำทาง Google Maps ผ่านแอปมือถือ | ⚙️ ✅ | ❌ | ⚙️ ⁶ | ⚙️ ✅ |
 | 31 | `camera` | ถ่ายภาพจากกล้องหน้าให้ AI ดู | ❌ | ⚙️ ✅ ⁷ | ❌ | ❌ |
 | 32 | `modbus` | อ่าน / เขียน Modbus RTU ผ่าน RS485 | ❌ | ⚙️ ⁸ | ❌ | ❌ |
@@ -138,25 +138,25 @@ status: active
 
 ## รายการแยกบอร์ด
 
-### ES3C28P (ESP32-S3) — 54
+### ES3C28P (ESP32-S3) — 53 (T271: −`vehicle`)
 
-- **มีทุกครั้ง (52):** about_me · save_memory · save_relation · recall_memory · forget_memory · recall_conversation · set_timer · set_reminder · list_reminders · cancel_reminder ·
+- **มีทุกครั้ง (51):** about_me · save_memory · save_relation · recall_memory · forget_memory · recall_conversation · set_timer · set_reminder · list_reminders · cancel_reminder ·
   add_task · list_tasks · update_task · get_device_status · configure_assistant · list_assistant_options · set_volume · set_brightness · configure_device · rest_screen ·
-  control_led · go_to_sleep · play_radio · stop_radio · mute_microphone · vehicle · get_weather · get_oil_price · get_market_quote · convert_currency · get_news ·
+  control_led · go_to_sleep · play_radio · stop_radio · mute_microphone · get_weather · get_oil_price · get_market_quote · convert_currency · get_news ·
   calculate · convert_units · get_world_time · get_location · search_knowledge · notes · water ᵂ · market_overview ᶠ · market_analysis ᶠ · market_scan ᶠ ·
   market_chart ᶠ · market_sentiment ᶠ · economic_calendar ᶠ · position_size ᶠ · price_alert ᶠ · market_anticipation ᶠ · market_signals ᶠ · day_trade ᶠ (T211) · live_translate · meeting_notes (T212) · language_lesson (T214)
 - **เมื่อตั้งค่า / เชื่อมต่อ (2):** device (devices.json) · navigate (จับคู่มือถือ)
-- ไม่มี: set_expression · background_task · camera · modbus
+- ไม่มี: set_expression · background_task · camera · modbus · vehicle (ถอดออก T271)
 
 ### ESP32-P4 (JC4880P443C) — 55
 
-- **มีทุกครั้ง (52):** ชุดเดียวกับ ES3C28P ยกเว้น `control_led` / `vehicle` + เพิ่ม `set_expression` · `background_task`
+- **มีทุกครั้ง (52):** ชุดเดียวกับ ES3C28P ยกเว้น `control_led` + เพิ่ม `set_expression` · `background_task`
 - **เมื่อตั้งค่า / เชื่อมต่อ (3):** device (devices.json) · camera (เจอกล้องตอนบูต) · modbus (ตั้ง RS485)
 - ไม่มี: control_led · vehicle · navigate (ถอดออก T151)
 
 ### XH-S3E-AI (ESP32-S3 mini, OLED) — 47
 
-- **มีทุกครั้ง (45):** ชุดเดียวกับ ES3C28P ก่อน T211 ยกเว้น `vehicle` และ `market_anticipation` (ไม่มี market_signals · day_trade · live_translate · meeting_notes · language_lesson)
+- **มีทุกครั้ง (45):** ชุดเดียวกับ ES3C28P ก่อน T211 ยกเว้น `market_anticipation` (ไม่มี market_signals · day_trade · live_translate · meeting_notes · language_lesson)
 - **เมื่อตั้งค่า / เชื่อมต่อ (2):** device · navigate
 - ไม่มี: vehicle · market_anticipation · set_expression · background_task · camera · modbus · market_signals · day_trade
 

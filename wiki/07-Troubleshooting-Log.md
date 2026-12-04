@@ -16,6 +16,7 @@ This page documents common issues encountered during development and their solut
 
 | # | Issue | Category | Status |
 |---|-------|----------|--------|
+| T271 | [[#T271 ถอด Smart Gauge (หน้าปัดรถ) ออกจากทุกบอร์ด + เก็บซอร์สไว้ใน branch `smart-gauge`]] | หน้าปัดรถ / ทุกบอร์ด / build config | ✅ ลบ `src/vehicle/`, `DashScreen`, tool `vehicle`, console `dash`/`obdlog`, env `esp32s3-ble`, `tools/obd_log.py` + host tests หน้าปัด (33 ไฟล์) · ซอร์สเดิม: branch `smart-gauge` (v4.9.35) · host tests 4,532 ✓ · ES3C28P −126 KB · แฟลช + ทดสอบบน ES3C28P (COM3) ✓ · release v4.9.36 |
 | T269 | [[#T269 โหมดแปลภาษา (Gemini 4 Live Translate) แปลประโยคเก่าซ้ำ + เสียงเปลี่ยนชาย/หญิงไปมา]] | Live Translate / Gemini 4 / P4+S3+mini+Android | ✅ พบต้นเหตุทั้งสองอาการร่วมกัน: (1) `models/gemini-4-live-translate` เมื่อไม่ใส่ `speechConfig` จะใช้ instant voice replication ซึ่งเก็บคลิปเสียงก่อนหน้าเป็น reference แล้วหลอนนำประโยคเก่ามาแปลซ้ำเมื่อเจอเสียงรบกวน/ช่วงเงียบ และ `audioStreamEnd` ยิ่งกระตุ้นให้ซ้ำ/ค้าง (7/10 รอบ) · (2) `3.5-live-translate-preview` ไม่รองรับล็อกเสียง ทำให้เสียงเปลี่ยนชาย/หญิง/สำเนียงไปมาตามเสียงไมค์ → **แก้:** ใช้ `models/gemini-4-live-translate` พร้อมล็อกเสียงพรีเซ็ต (`speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName` = เสียงผู้ช่วยที่ตั้งไว้ เช่น `Aoede`/`Charon` — ปิด voice replication) + ไม่ส่ง `audioStreamEnd` ให้รุ่น 4 (คง `audioStreamEnd` ไว้เฉพาะประชุม/ฝึกออกเสียง และ fallback 3.5 โดยต้องมีเสียงพูด `>= 3` ก้อน) → ทดสอบ A/B 8 รอบ: **หลอนซ้ำ 0/8, เสียงนิ่งตลอด (`Aoede 171–193 Hz`, `Charon 122–139 Hz`)** · ครบ 4 สายเฟิร์มแวร์ + แอป Android · host tests 4,902 + Android 709 + build 4 เฟิร์มแวร์ + แฟลชทดสอบจริงบน `COM5` ผ่าน |
 | T268 | [[#T268 ESP32-P4 (rev v3.2 / ECO7) อัปเดตผ่าน ESP32-AI-Flasher ไม่ได้ — แจ้ง "ไม่พบตารางพาร์ติชัน"]] | Flasher / ESP32-P4 / ROM | ✅ แก้ครบทั้ง 3 ตัว (`.exe` 2.6.1, `.apk` 2.5.1 / แอปใหญ่ 2.2.10, `esp_flash.py`) เพิ่ม `PowerOnFlash()` ก่อน `SPI_ATTACH` / `ReadJedec` · tests C# 59 + Android `:esp32` + Python 16 ผ่าน · **ทดสอบจริงบน `COM5` (`ESP32-P4 rev v3.2`):** อ่าน `app0 = 6,553,600 B (0x640000)` และ `JEDEC 0x184068 (16 MB Boya)` ผ่านครบ |
 | T267 | [[#T267 Xmini-C3 ส่ง setup ล้มเหลววนซ้ำ (`transport_poll_write(0)` / RAM 2 KB) + บอร์ดที่อัปเดตไม่รู้จัก tool SMC]] | Xmini-C3 / RAM / tools | ✅ แฟลช + ทดสอบจริงบน `COM6` (`Xmini-C3`) + `COM3` (`ES3C28P`) · host tests 4,902 ผ่าน · release v4.9.33 |
@@ -215,6 +216,34 @@ P4 แฟลช + ภาพหน้าจอ (แจ้ง 51 + ข้าม 18
 
 **บทเรียน:** อย่าอ่านไฟล์ / ทำงานหนักใน `draw()` — `UiManager::frame` วาดทุกเฟรม · บน S3 ก้อนหน่วยความจำเล็กๆ จำนวนมาก (`std::string`) กิน RAM ภายในที่ TLS ต้องใช้
 ถึงข้อมูลจะอยู่ใน PSRAM ก็ตาม · ยังเหลือ: tool `market_anticipation` action `summary` ยังสร้าง 240 มุมมองพร้อมเหตุผลครั้งเดียวตอนผู้ใช้ถาม (ใช้เหตุผลนับหมวด "ทำไมไม่แจ้ง") → แก้ใน T219
+
+---
+
+## T271 ถอด Smart Gauge (หน้าปัดรถ) ออกจากทุกบอร์ด + เก็บซอร์สไว้ใน branch `smart-gauge`
+
+**ผู้ใช้ (2026-12-04 → 05):** 1) "แก้เฟิร์มแวร์ ตัว ESP32-S3 รุ่น จอ 2.8 เอา ฟีเจอร์ Smart Gauge ออกทั้งหมด" → ทำเฉพาะ ES3C28P ด้วย `VEHICLE_DASH=0`
+แล้วแฟลชลงบอร์ด (COM3) · 2) "แบบนี้ดีกว่า เก็บซอร์สเวอร์ชั่นที่มี Smart Gauge ไว้ แยกไว้ต่างหาก เผื่อไว้ใช้ในอนาคต แล้วเอาตัว Smart Gauge ออกจากทุกบอร์ด"
+
+**เก็บซอร์ส:** git branch **`smart-gauge`** = `c3c7b24` (v4.9.35 / T270 — เวอร์ชันสุดท้ายที่ ES3C28P, ES3C35P, JC3248W535, Zhengchen, CHD box มีหน้าปัด)
+· ในเครื่องเท่านั้น (โค้ดไม่ขึ้น GitHub, T178 — hook `pre-push` ปฏิเสธ) · วิธี build / นำกลับ: หัวหน้า [[16-Vehicle-Dash]]
+
+**ถอดออก (ลบโค้ดจริง ไม่ใช่แค่ปิดแฟล็ก):**
+- `src/vehicle/` ทั้งโฟลเดอร์ (21 ไฟล์), `src/ui/DashScreen.*`, `tools/obd_log.py`, `tools/dash_preview/`, `host_tests/test_vehicle.cpp` / `test_obd.cpp` (รวม 33 ไฟล์)
+- `main.cpp`: เปิด/ปิดหน้าปัด, console `dash` / `obdlog` (+ help), `gVehicle.begin`, TLS ใน PSRAM ตอน BLE OBD · `SettingsScreens.cpp`: เมนูหน้าปัดรถ,
+  หมวด "วิทยุ & รถ" / "วิทยุ / MP3 & หน้าปัด" → "วิทยุ / เพลง" / "วิทยุ / MP3" (`openCatMediaDash` → `openCatMedia`)
+- tool `vehicle` + `vehicleEnabled` / `vehicleAction` / `deferVehicleCall` / `handleVehicle` (คำเตือนเครื่องร้อน/ไม่ชาร์จ) / `VehicleJob` /
+  `connected.vehicle_dash` ใน `src/`, `firmware-s3-mini/`, `firmware-c3-mini/` (สองตัวหลังมีแต่ฟังก์ชันว่าง + ข้อความประกาศ tool) · P4 ไม่มีโค้ดนี้แล้วตั้งแต่ T149
+- หน้าหลัก 320x240 (`FaceScreen`): ไม่มีปุ่มหน้าปัด / `openDash` · ปุ่ม ♫ ไปอยู่ที่ x 297 (ที่เดิมของหน้าปัด) แตะได้ถึงขอบจอ, ปุ่มภาษาไป x 256
+- `platformio.ini`: ลบ env `esp32s3-ble` และ `-DVEHICLE_DASH=0` + `build_src_filter` ของ ws154 / sp154 / watcher · `pins_config.h`: ลบ `VEHICLE_DASH` ทั้ง 4 ที่
+  (รอบแรกที่ทำ `[s3_base]` ให้ ES3C28P แยกจากบอร์ดอื่นถูกยกเลิก — ไม่จำเป็นแล้ว) · `firmware-s3-tcp` กลับเป็นเหมือนเดิม
+- คงไว้: การนำทางจากมือถือ (wiki 18), `.gitignore` `logs/` (log OBD เก่าในเครื่องมี VIN) · ค่าตั้งหน้าปัดใน NVS ของบอร์ดที่เคยใช้ค้างไว้เฉยๆ ไม่มีผล
+
+**ผล:** build ผ่าน — `firmware.bin` เทียบ v4.9.35: ES3C28P 5,057,856 → **4,928,832 B** (−126 KB), ES3C35P 5,059,872 → 4,930,800, JC3248W535 5,056,400 → 4,927,312, XH-S3E-AI 3,644,816 → 3,644,048, Xmini-C3 2,446,464 → 2,445,408 · ws154 / sp154 / watcher / zhengchen / chdbox / P4 build ใน release · host tests **4,532 checks ผ่าน** (เดิม 4,950: ลบชุดทดสอบหน้าปัด/OBD 418 checks) · ออกใน **release v4.9.36**
+
+**ทดสอบบนบอร์ดจริง (2026-12-05, ES3C28P บน COM3, `config` = `"board":"ES3C28P (ESP32-S3)"`):** แฟลช v4.9.36 → `help` ไม่มีคำสั่งหน้าปัด, `dash` = "unknown command", `tools` 54 ตัว ไม่มี `vehicle`, หน้าหลักไม่มีปุ่มหน้าปัด (♫ มุมขวาล่าง + ปุ่มภาษาข้างๆ), `ui tap 310 225` (ที่เดิมของปุ่มหน้าปัด) เปิดเครื่องเล่นวิทยุ, เมนูตั้งค่าหน้า 2 หมวด "วิทยุ / เพลง" · ไม่ได้เปลี่ยนค่าตั้งใดๆ
+
+**บทเรียน:** การเปิด/ปิดฟีเจอร์ต่อบอร์ดใน `platformio.ini` — env ที่ `extends` จะได้ `build_src_filter` ของ env แม่ไปด้วย และ `-D` ซ้ำค่าต่างกันจะเตือน
+redefined ทุกไฟล์ → ถ้าต้องแยกบอร์ดเดียวออกจากกลุ่ม ให้ย้ายค่าร่วมไป section กลาง (เช่น `[s3_base]`) · ก่อนลบฟีเจอร์ใหญ่ เก็บไว้เป็น branch ในเครื่อง (ไม่ต้องก๊อปโฟลเดอร์ซ้ำใน repo)
 
 ---
 
