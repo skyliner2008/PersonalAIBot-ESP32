@@ -39,6 +39,36 @@ status: active
 ![[images/mobile_nav.png]]
 *แท็บ "นำทาง" ของแอปมือถือ (Android emulator, ยังไม่จับคู่ / ยังไม่เริ่มส่ง)*
 
+## ช่องทาง Bluetooth SPP + สั่งเปิดเพลง YouTube (T277, ESP32-S31 เท่านั้น)
+
+**ผู้ใช้ขอ (2026-12-12):** บอร์ด S31 ต่อ Bluetooth กับมือถือ (โหมดรับเสียง "ESP32-AI DAC") แล้วให้สั่ง "เปิดเพลง … จาก YouTube" ได้ —
+ผ่านแอป ESP32-AI Flasher เป็นตัวกลาง และ**ไม่ต้องอยู่ Wi-Fi วงเดียวกัน**
+- **ทำไมไม่ใช้ AVRCP ตรง ๆ:** AVRCP ของบอร์ดส่งได้แค่ปุ่มรีโมต (เล่น/หยุด/ถัดไป/ก่อนหน้า/เสียง) — Bluedroid ไม่มี browsing/search และ YouTube ไม่เปิดให้ค้นผ่าน AVRCP
+- **บอร์ด** (`firmware-s31/src/audio/BtSerial.*`): SPP server (`CONFIG_BT_SPP_ENABLED` ใน `custom_sdkconfig`, `ESP_SPP_SEC_AUTHENTICATE`) บนสาย
+  Bluetooth เดียวกับเสียง · รับเฉพาะเครื่องที่กำลังส่ง A2DP ให้บอร์ด (`btspk::sinkLinkAddr`) — โหมดรับเสียงเปิดให้ใครก็จับคู่แบบ "just works" ได้
+  คนแปลกหน้าจึงจับคู่ได้แต่คุยกับ phone link ไม่ได้ · ปิดเองเมื่อมือถือเลิกส่งเสียง 5 วิ · บรรทัดเข้าคิว (PSRAM) แล้ว `btspk::service()` ส่งให้
+  `PhoneLink` ใน loop หลัก (stack ใหญ่ — ไม่ parse ใน task ของ Bluetooth)
+- **`PhoneLink`** มี `Via::Bt`: บรรทัดเดียวกับ USB (`phone {...}` / `PHONE {...}`) **ไม่มี token / ตราประทับ** (bond ของ Bluetooth เข้ารหัสและยืนยันแล้ว)
+  ไม่ต้องจับคู่ USB · ส่งคำขอทาง USB → Bluetooth → Wi-Fi (แอปก็เรียงแบบนี้) · `requestMusic(q, app)` → `PHONE {"id":N,"do":"music","q":"...","app":"youtube_music"}`
+- **tool `phone_music`** (ประกาศเฉพาะตอนบอร์ดอยู่โหมดรับเสียง — สลับโหมด = เซสชันใหม่): `play` (query, app `youtube_music` = เล่นเพลงที่ตรงที่สุดทันที /
+  `youtube` = เปิดหน้าผลค้นหา) ต้องมีแอปเชื่อมอยู่ · `pause` / `resume` / `next` / `prev` / `status` ใช้ AVRCP เดิม ไม่ต้องมีแอป · console `phone music <q>` / `phone music yt <q>`
+- **แอป** (`BtBoardLink.kt` ใน `NavService`): ทุก 3 วิดูอุปกรณ์ A2DP ของมือถือ ชื่อขึ้นต้น `ESP32-AI` → เปิด RFCOMM (UUID SPP) · บอร์ดที่ไม่มี SPP
+  (เฟิร์มแวร์เก่า / S3) ถอย 8 → 128 วิ · `MapsActions.music()`: `MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH` ไปที่ YouTube Music (intent ที่ผู้ช่วยเสียงใช้)
+  → ไม่มีแอปนี้ = `https://www.youtube.com/results?search_query=` ในแอป YouTube → ไม่มีทั้งคู่ = เบราว์เซอร์ · เปิดจากเบื้องหลังต้องมีสิทธิ์ "แสดงทับแอปอื่น"
+  · สิทธิ์ BLUETOOTH_CONNECT ("อุปกรณ์ที่อยู่ใกล้เคียง") + foreground service type `connectedDevice` (เพิ่มจาก `location`; ใส่ type ตามสิทธิ์ที่ได้)
+- **แอปเล็ก ESP32-AI Flasher** (2.6.0): แท็บ "🎵 เพลง BT" = ลิงก์ Bluetooth อย่างเดียว (ไม่มี GPS / Wi-Fi link / Maps, manifest ยังไม่มีสิทธิ์ตำแหน่ง)
+- ทดสอบ: unit test `musicRequestRunsTheActionAndAnswers` + `bluetoothCarriesRequestsAndAnswers` (แอป 119 test ผ่าน) · บอร์ดจริง: ดู wiki 31
+- **ผลทดสอบของผู้ใช้ (2026-12-13):** พูดสั่งได้ทันที (ไม่ต้องเปิดหน้าเครื่องเล่น) และ YouTube Music เปิดหน้าค้นหาเพลงถูกต้อง แต่ (1) **ต้องกดเล่นเอง** —
+  YouTube Music รับ `MEDIA_PLAY_FROM_SEARCH` แล้วเปิดแค่หน้าค้นหา ไม่เล่นเอง (มีรายงานเดียวกันทั้งทาง intent และ media session:
+  github.com/macedonga/visor/issues/37) ทางเดียวที่เล่นเองได้คือเปิดด้วย ID วิดีโอ (`music.youtube.com/watch?v=…`) ซึ่งต้องค้นด้วย YouTube Data API
+  (API key ที่ผู้ใช้เปิดเอง — ยังไม่ได้ทำ, ไม่ดึงหน้าเว็บ YouTube เอง: ผิดเงื่อนไขการใช้งาน) · (2) **AI คุยกับเสียงเพลง** — ไมค์ได้ยินเพลงแล้วส่งให้ AI เป็นเสียงผู้ใช้
+  → แก้แบบวิทยุ: ปลุก AI = เพลงในมือถือหยุดชั่วคราว (AVRCP pause), AI หลับ = เล่นต่อเอง (ถ้าผู้ใช้ไม่ได้สั่งเพลงระหว่างนั้น), สั่ง play/resume/next/prev
+  แล้ว AI หลับหลังตอบ, เพลงที่เริ่มตอนตื่นและว่าง = AI หลับ, ระหว่างเพลงเล่น ความดังไม่ปลุก AI (แตะจอเท่านั้น) — `wake()` / `enterSleep()` /
+  `handlePhoneMusic()` / `AgentMic` (S31)
+- **ผู้ใช้ถาม (2026-12-13):** ให้ AI อ่านรายการเพลงบนจอมือถือแล้วกดเล่นเพลงที่ N / รู้ชื่อเพลงถัดไป → อ่าน/กดจอแอปอื่น = Accessibility service
+  (ห้ามในโปรเจคนี้ — Play Protect) · ทางที่เสนอ: บอร์ดค้นด้วย YouTube Data API (key ของผู้ใช้) → AI อ่านรายการ 1..N, "เล่นเพลงที่ 5" = เปิดด้วย ID วิดีโอ
+  (เล่นเองได้) · ชื่อเพลงถัดไปในคิวของ YouTube Music: AVRCP ส่งแค่เพลงปัจจุบัน (บอกชื่อได้หลังข้ามเพลงเท่านั้น) · **ผู้ใช้ตอบ "ยังไม่ทำ"**
+
 ## Handshake Wi-Fi v2 + ตราประทับต่อบรรทัด (T090)
 
 ```

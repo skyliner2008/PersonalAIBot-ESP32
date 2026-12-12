@@ -17,6 +17,13 @@ status: active
 > | `tools/mobile_app/composeApp` | แอป Jarvis (Kotlin Multiplatform + Compose): แชท/Live เสียง Gemini, ความจำ, tools, avatar Godot, automation ฯลฯ — package `com.skyliner2008.jarvis` (applicationId เดิมของ Jarvis → ติดตั้งทับแอป Jarvis เดิมได้ ข้อมูลอยู่ครบ ถ้าเซ็นด้วยกุญแจเดียวกัน) |
 > | `tools/mobile_app/esp32` | Android library = ESP32-AI Flasher เดิม (โค้ด + test ไม่เปลี่ยน, package `io.github.skyliner2008.pabflasher`) เปิดด้วย `pabflasher.MainActivity` |
 >
+> **T272 — ตรวจการเปลี่ยนเป็น Gemini 4 Live / 4 Live Translate (แอป 2.2.12):** ผู้ช่วยใช้ `gemini-4-live` เป็นค่าเริ่มต้นและนำ fallback · ไม่ส่ง
+> `thinking_config` ให้รุ่น 4 (= MINIMAL; ส่งเฉพาะรุ่น `gemini-3*`) · ไม่มี `thinking_budget` / `XHIGH` / `proactivity` / `enable_affective_dialog` ·
+> tool ไม่ระบุ `behavior` (= NON_BLOCKING ค่าปกติของรุ่น 4) และไม่ส่ง `scheduling` ✓ · `LiveWorker` / `LiveVoiceAlertEngine` / `esp32/CloudCheck` ใช้ 4 Live ไม่ส่ง thinking ✓ ·
+> **แก้ในโหมดแปล (`LiveSpecialistService`):** (1) `gemini-4-live-translate` ได้ `system_instruction` ตอน setup (แปลอย่างเดียว คงชื่อแบรนด์/ticker/ศัพท์เทคนิค
+> ภาษาสุภาพ ลงท้าย ค่ะ/ครับ ตามเพศเสียงที่ล็อก — ข้อความเดียวกับบอร์ด; รุ่น 3.5 ไม่ส่ง) (2) กด "พัก" ไม่ส่ง `audioStreamEnd` ให้รุ่น 4 แล้ว (T269 แก้แค่บอร์ด —
+> บนบอร์ดเคยทำให้หลอนแปลประโยคเก่าซ้ำ; โหมดประชุม/รุ่น 3.5 ยังส่ง) · unit tests ใน `LiveSessionReviewFixesTest`
+>
 > **T182 — แอปรุ่น lite (2.2.0): ติดตั้งจากไฟล์ได้โดย Play Protect ไม่บล็อก + คำปลุกปล่อยไมค์ให้แอปกล้อง**
 > - **อาการ:** ติดตั้ง APK v4.9.1 ที่ดาวน์โหลดจาก GitHub ผ่าน Chrome แล้วขึ้น "Google Play Protect — แอปถูกบล็อกเพื่อปกป้องอุปกรณ์ของคุณ
 >   … ขอสิทธิ์เข้าถึงข้อมูลที่ละเอียดอ่อน" → "ไม่ได้ติดตั้งแอป"
@@ -330,6 +337,15 @@ Jarvis → ตั้งค่า → **อัปเดตแอป** (การ�
 Waveshare 1.54 — แฟลชรุ่นนี้ได้"; ไม่อยู่ในรายการ "บอร์ดที่ยังไม่รองรับ" แล้ว) · pull-up 41/42 ซ้ำกับ XH-S3E-AI: Windows ให้ชิปบนบอร์ดตัดสิน, .apk / Studio ขึ้น
 "ขา I2C ของบอร์ดตรงกับ XH-S3E-AI / Waveshare 1.54 — เลือกรุ่นของบอร์ดเอง" และไม่ยอมแฟลชรุ่นอื่นนอกจากสองรุ่นนี้ (wiki 27) ·
 แถบ "ความสว่างจอ" เริ่มที่ **0** (ไฟหลังจอดับ — เฟิร์มแวร์ 4.9.16 ขึ้นไปรับ 0; ผู้ใช้ขอเพื่อดูดำสนิท)
+
+### แอปเล็ก 2.6.0: แท็บ "🎵 เพลง BT" — บอร์ด S31 สั่งเปิดเพลง YouTube ผ่าน Bluetooth (T277)
+
+ผู้ใช้ขอ (2026-12-12): ให้แอปนี้เป็นตัวกลางให้บอร์ด S31 (โหมดรับเสียง "ESP32-AI DAC") สั่งเปิดเพลงจาก YouTube ทาง Bluetooth
+- แท็บนำทางกลับมาในแอปเล็กเป็น **"🎵 เพลง BT"** (ข้อความแทนที่ใน `flasher/src/main/res/values/flasher.xml`): ปุ่ม "เริ่มลิงก์ Bluetooth กับบอร์ด",
+  สิทธิ์ อุปกรณ์ที่อยู่ใกล้เคียง / แจ้งเตือน / แสดงทับแอปอื่น / แบตเตอรี่, ทดสอบ "🎵 เปิดเพลงด้วย YouTube Music" — ไม่มี GPS, Wi-Fi link, Maps
+- manifest ของแอปเล็กเลิกลบ `NavService` (type `connectedDevice` อย่างเดียว), FOREGROUND_SERVICE, POST_NOTIFICATIONS, SYSTEM_ALERT_WINDOW,
+  REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, `<queries>` · ยังลบสิทธิ์ตำแหน่งทุกตัว · `NavService` ในแอปเล็ก = `BtBoardLink` อย่างเดียว
+- เวอร์ชัน: flasher 2.6.0 (code 28), แอปใหญ่ 2.2.13 (code 20) · รายละเอียด protocol: [[18-Phone-Link-Navigation-Plan]] (T277)
 
 ### แอปเล็ก ESP32-AI Flasher + แฟลชได้ครบ 4 รุ่น (T195)
 

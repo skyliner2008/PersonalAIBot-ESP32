@@ -143,7 +143,8 @@ status: implemented
 
 | โมเดล | ใช้ทำอะไร | ลิมิตของบัญชี |
 |---|---|---|
-| `gemini-3.8-live` (ค่าเริ่มต้น) | สนทนาเสียง | ∞ RPM • 65k TPM • ∞ RPD |
+| `gemini-4-live` (ค่าเริ่มต้นตั้งแต่ T272; ไม่ส่ง `thinkingConfig` = MINIMAL) · `gemini-4-live` + `thinkingLevel` low/medium/high (Thinking: tool NON_BLOCKING ทุกตัว ไม่มี scheduling) | สนทนาเสียง | ดูโควตาของ key ใน AI Studio |
+| `gemini-3.8-live` (ค่าเริ่มต้นก่อน T272) | สนทนาเสียง / สำรองลำดับแรกของ 4 Live | ∞ RPM • 65k TPM • ∞ RPD |
 | `gemini-3.8-live-extended-thinking` | คิดลึก / **สำรองลำดับสุดท้าย** (T144: เป็นสำรองแล้ว toolCall มาช้า 60+ วิหรือไม่มา — ปัญหาฝั่ง Google, T108) | เหมือนกัน |
 | `gemini-3.1-flash-live-preview` | สำรองลำดับแรก (T144) | เหมือนกัน |
 | `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` | จัดระเบียบความจำเบื้องหลัง | 15 RPM • 250k TPM • 500 RPD |

@@ -17,7 +17,7 @@ status: implemented
 
 | รายการ | ค่า |
 |---|---|
-| Model | เลือกในเมนูครบ 5 ตัวเลือก (T266): `gemini-4-live` (ใหม่ล่าสุด แนะนำ), `gemini-4-live` + `thinkingConfig` (`Gemini 4 Live Thinking`), `gemini-3.8-live`, `gemini-3.8-live-extended-thinking`, `gemini-3.1-flash-live-preview` — **สลับอัตโนมัติเมื่อใช้ไม่ได้** (`Live4 → Live38 → FlashLive31 → Live4Thinking → Live38Thinking`, [[09-Assistant-Profiles-and-Tools#5. Auto fallback ของโมเดล]]) · โหมดแปลภาษาใช้ `gemini-4-live-translate` (fallback อัตโนมัติไป `gemini-3.5-live-translate-preview`) |
+| Model | เลือกในเมนูครบ 5 ตัวเลือก (T266): `gemini-4-live` (ใหม่ล่าสุด แนะนำ — **ค่าเริ่มต้นตั้งแต่ T272**), `gemini-4-live` + `thinkingConfig` (`Gemini 4 Live Thinking`), `gemini-3.8-live`, `gemini-3.8-live-extended-thinking`, `gemini-3.1-flash-live-preview` — **สลับอัตโนมัติเมื่อใช้ไม่ได้** (`Live4 → Live38 → FlashLive31 → Live4Thinking → Live38Thinking`, [[09-Assistant-Profiles-and-Tools#5. Auto fallback ของโมเดล]]) · โหมดแปลภาษาใช้ `gemini-4-live-translate` (fallback อัตโนมัติไป `gemini-3.5-live-translate-preview`) |
 | Endpoint | `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent` + header `x-goog-api-key: API_KEY` (ค่าเริ่มต้นตั้งแต่ v3.4; `keymode query` = แบบ `?key=` ในเอกสาร) |
 | Transport | ESP-IDF `esp_transport_ws` (handshake + ส่ง) + SSL บน task `geminiIO` ตัวเดียว (v3.1 — เดิม `esp_websocket_client` มี race จนแครช: T039) · **อ่าน frame เอง** ตรงจาก TLS แบบวนจนครบทุกไบต์ (v3.3 — ตัวอ่านของ IDF 4.4 อ่าน header ขาดเมื่อ TLS record ตัดกลาง แล้วเหลื่อมไปอ่านเสียงเป็น close: T044) |
 | TLS | ตรวจใบรับรองกับ GTS Root R1/R3/R4 + GlobalSign ECC R4 (`src/ai/GoogleRootCA.h`) |
@@ -42,6 +42,22 @@ status: implemented
 > - **tool ใช้ไม่ได้ (ปัญหาฝั่ง Google, 2026-10):** โมเดลคิดเบื้องหลังแล้วพูด "ระบบขัดข้อง" — ไม่มี `toolCall` ส่งถึง client เลย ทดสอบ `setupmode onetool`
 >   (tool `calculate` ตัวเดียว ใส่/ไม่ใส่ behavior) ก็เหมือนกัน · มีรายงานเดียวกันใน forum ของ Google และ GitHub (เป็นๆ หายๆ) → เมนูบอก "ตอนนี้ใช้ tool ไม่ได้ (Google)"
 > - ข้อความเดียวอาจมีทั้ง audio + transcript + `turnComplete` → ต้องประมวลผลทุก field ไม่ return ก่อน
+
+> [!NOTE] gemini-4-live — ตรวจความถูกต้องการเปลี่ยนโมเดลหลัก 3.8 → 4 (T272, 2026-12-05, เทียบเอกสาร `aistudio.google.com/docs/models/gemini-4-live.md` + `live-api/thinking.md` / `tools.md` / `capabilities.md`)
+> - **Thinking:** `thinkingBudget` และระดับ `XHIGH` ใช้ไม่ได้แล้ว → ใช้ `generationConfig.thinkingConfig.thinkingLevel` เท่านั้น (MINIMAL / LOW / MEDIUM / HIGH) · ไม่ใส่ = MINIMAL (เร็วแบบ 3.8 Live)
+>   → บอร์ด: `Gemini 4 Live` (index 3) **ไม่ส่ง** `thinkingConfig` · `Gemini 4 Live Thinking` (index 4) ส่ง `thinkingLevel` low / medium / high จากเมนู "ระดับการคิด" · ไม่มี `thinkingBudget` / `XHIGH` ในโค้ดทั้ง 4 เฟิร์มแวร์และแอป Android ✓
+> - **Function calling ตอนคิด:** LOW / MEDIUM / HIGH รับเฉพาะ `behavior: NON_BLOCKING` และ **ห้ามมี `scheduling`** ใน FunctionResponse (error) · MINIMAL รับ BLOCKING ได้
+>   → `behaviorFor()`: Live4 = Blocking (tool เงียบ/ดึงเน็ต NON_BLOCKING + SILENT / WHEN_IDLE), Live4Thinking = NonBlocking ทุกตัว และ `responseScheduling()` คืน nullptr ✓
+>   · จบ turn ดูจาก `serverContent.interactionStatus` (`IN_PROGRESS` / `IDLE`, มากับ `turnComplete`) → `interactionInProgress()` ใช้กับทุกโมเดล ✓
+> - **Proactive audio ปิดไม่ได้:** `proactivity.proactiveAudio: false` = error → บอร์ดไม่ส่ง `proactivity` เลย ✓ (prompt "การฟัง" ใส่ให้ทุกโมเดลยกเว้น 3.1)
+> - **Affective dialog ถูกถอด:** ห้ามส่ง `enableAffectiveDialog` → บอร์ดไม่ส่ง ✓
+> - **ทดสอบจริง (P4 `COM5`, v4.9.34):** `gemini-4-live` (MINIMAL) — `calculate` BLOCKING ตอบใน turn, `get_weather` NON_BLOCKING ผลมาทีหลังแล้วเล่าครบ ·
+>   `gemini-4-live thinking=high` — setup ผ่าน, `turnComplete` มี `interactionStatus` (log `still reasoning` ระหว่างคิด), `get_weather` NON_BLOCKING ตอบครบ
+> - **สิ่งที่แก้ใน T272:** ค่าเริ่มต้นของเครื่องใหม่ / ค่า NVS ผิด = `Gemini 4 Live` (เดิม 3.8 Live) · เมนูตั้งค่าหมวด AI (S3 / P4) เคยแสดง "3.1 Flash" เมื่อเลือกรุ่น 4
+>   → แสดง "4 Live" / "4 Thinking" · log "AI ไม่ตอบ" บอกเรื่อง proactive audio ทุกรุ่น 3.8 / 4 (รวม Thinking) · คอมเมนต์ + `GEMINI_MODEL` เป็น `models/gemini-4-live`
+> - **โหมดแปล `gemini-4-live-translate`:** drop-in จาก 3.5 (ชื่อโมเดลเท่านั้น) · รับ `systemInstruction` **ตอน setup เท่านั้น** → `livelang::translateInstruction()`
+>   (คงชื่อแบรนด์/ticker/ศัพท์, สุภาพ, ไทยลงท้ายค่ะ/ครับ; สลับทิศ = เซสชันใหม่) · รับเสียงอย่างเดียว ไม่มี tool ไม่รับข้อความ → S3-mini / C3-mini เพิ่มการกัน
+>   `deliverAnnouncements()` ระหว่างแปล (S3 / P4 มีตั้งแต่ T212)
 
 ---
 

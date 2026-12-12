@@ -16,6 +16,10 @@ This page documents common issues encountered during development and their solut
 
 | # | Issue | Category | Status |
 |---|-------|----------|--------|
+| T276 | [[#T276 ESP32-S31 ไม่รับคำสั่งหลังสแกน (Flasher "บอร์ดไม่รับคำสั่ง") + แฟลชไม่ผ่าน]] | USB Serial/JTAG / ESP32-S31 / Arduino 4.0 / Flasher | ✅ แก้เฟิร์มแวร์ + ทดสอบบน COM11 · ผู้ใช้ยืนยันใน Flasher: เจอบอร์ดปกติ (2026-12-08) · แฟลชผ่าน `tools/esptool_s31_push.py` |
+| T275 | [[#T275 ธีมหน้าหลัก ESP32-S31 ใหม่ 5 แบบ — วงแหวนรอบนอกเป็นนาฬิกา]] | UI / ESP32-S31 / ประสิทธิภาพ | ✅ แฟลช + จับภาพบนบอร์ดจริงครบ 5 ธีม (COM11) — รอผู้ใช้ดูด้วยตา |
+| T273 | [[#T273 บอร์ด Guition JC3636F118C (ESP32-S31) — ซอร์สเดียวกันบน Arduino 4.0 / IDF 6.1]] | บอร์ดใหม่ / ESP32-S31 / Arduino 4.0 / IDF 6.1 / mbedTLS 4 / Bluetooth A2DP | 🔄 **รันบนบอร์ดจริงแล้ว** (DMA ของ LovyanGFX ค้างบน S31 → FIFO 80 MHz; หน้าหลัก HUD จอกลม 360×360 ~16 fps; Wi-Fi 6 อัปโหลดช้า → b/g/n; knob อ่านด้วย timer + debounce; หูฟัง BT A2DP: คิวใหม่ไม่ตัดเสียง + AVRCP volume — รอผู้ใช้ฟัง) · build ✓ (`firmware-s31/`, core แยก) — mbedTLS 4 → `CryptoCompat.h` (PSA), `i2s_port_t` หาย, esp-dsp `_ae32` มีแค่ Xtensa, ไม่มี ESP-SR (ไม่มีคำปลุก) · S3 ยัง build ผ่าน · แก้ Watcher อ่าน `srcOf` เลยตาราง · ยังไม่ได้ลองบนบอร์ดจริง |
+| T272 | [[#T272 ตรวจความถูกต้องการเปลี่ยนโมเดลหลัก Gemini 3.8 Live → Gemini 4 Live]] | Live API / models | ✅ ตรงเอกสาร Gemini 4 Live ครบ 4 ข้อ (thinkingLevel ไม่มี thinkingBudget/XHIGH · Thinking = NON_BLOCKING ไม่มี scheduling + interactionStatus · ไม่ส่ง proactivity · ไม่ส่ง affective dialog) ทั้ง 4 เฟิร์มแวร์ + Android · ทดสอบจริงบน P4 `COM5` ทั้ง 4 Live และ 4 Live Thinking ผ่าน · แก้: ค่าเริ่มต้นเครื่องใหม่ = 4 Live, เมนู AI แสดง "3.1 Flash" ผิด (S3 + P4), log proactive audio, คอมเมนต์ · **โหมดแปล 4 Live Translate:** โมเดล/ไม่มี tool/ไม่แก้กลางเซสชันถูกต้อง, แก้ S3-mini + C3-mini ส่งแจ้งเตือนเป็นข้อความเข้าเซสชันแปล, เพิ่ม `systemInstruction` (คงชื่อแบรนด์/ศัพท์, สุภาพ, ค่ะ/ครับ) — setup ผ่านบน P4 ทั้งสองทิศ และแปลเสียงจริง th→ja ได้ · **พอร์ต T247 / T251 ลง P4** (คำสั่งหยุดเพิ่ม, "หยุดแป๊บ", เปิดแปลเมื่อผู้ช่วยพูดว่าเปิดแล้ว) ทดสอบผ่าน · env `esp32p4-r3-zigbee` เคยเกินช่อง 21 KB (ตั้งแต่ T270) → root CA เป็น `inline` ชุดเดียว: 6,549,328 B เหลือ 4,272 B (ลด 25,440 B) · host 4,545 ผ่าน + build `esp32s3` / `esp32p4-r3` / S3-mini / C3-mini ผ่าน |
 | T271 | [[#T271 ถอด Smart Gauge (หน้าปัดรถ) ออกจากทุกบอร์ด + เก็บซอร์สไว้ใน branch `smart-gauge`]] | หน้าปัดรถ / ทุกบอร์ด / build config | ✅ ลบ `src/vehicle/`, `DashScreen`, tool `vehicle`, console `dash`/`obdlog`, env `esp32s3-ble`, `tools/obd_log.py` + host tests หน้าปัด (33 ไฟล์) · ซอร์สเดิม: branch `smart-gauge` (v4.9.35) · host tests 4,532 ✓ · ES3C28P −126 KB · แฟลช + ทดสอบบน ES3C28P (COM3) ✓ · release v4.9.36 |
 | T269 | [[#T269 โหมดแปลภาษา (Gemini 4 Live Translate) แปลประโยคเก่าซ้ำ + เสียงเปลี่ยนชาย/หญิงไปมา]] | Live Translate / Gemini 4 / P4+S3+mini+Android | ✅ พบต้นเหตุทั้งสองอาการร่วมกัน: (1) `models/gemini-4-live-translate` เมื่อไม่ใส่ `speechConfig` จะใช้ instant voice replication ซึ่งเก็บคลิปเสียงก่อนหน้าเป็น reference แล้วหลอนนำประโยคเก่ามาแปลซ้ำเมื่อเจอเสียงรบกวน/ช่วงเงียบ และ `audioStreamEnd` ยิ่งกระตุ้นให้ซ้ำ/ค้าง (7/10 รอบ) · (2) `3.5-live-translate-preview` ไม่รองรับล็อกเสียง ทำให้เสียงเปลี่ยนชาย/หญิง/สำเนียงไปมาตามเสียงไมค์ → **แก้:** ใช้ `models/gemini-4-live-translate` พร้อมล็อกเสียงพรีเซ็ต (`speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName` = เสียงผู้ช่วยที่ตั้งไว้ เช่น `Aoede`/`Charon` — ปิด voice replication) + ไม่ส่ง `audioStreamEnd` ให้รุ่น 4 (คง `audioStreamEnd` ไว้เฉพาะประชุม/ฝึกออกเสียง และ fallback 3.5 โดยต้องมีเสียงพูด `>= 3` ก้อน) → ทดสอบ A/B 8 รอบ: **หลอนซ้ำ 0/8, เสียงนิ่งตลอด (`Aoede 171–193 Hz`, `Charon 122–139 Hz`)** · ครบ 4 สายเฟิร์มแวร์ + แอป Android · host tests 4,902 + Android 709 + build 4 เฟิร์มแวร์ + แฟลชทดสอบจริงบน `COM5` ผ่าน |
 | T268 | [[#T268 ESP32-P4 (rev v3.2 / ECO7) อัปเดตผ่าน ESP32-AI-Flasher ไม่ได้ — แจ้ง "ไม่พบตารางพาร์ติชัน"]] | Flasher / ESP32-P4 / ROM | ✅ แก้ครบทั้ง 3 ตัว (`.exe` 2.6.1, `.apk` 2.5.1 / แอปใหญ่ 2.2.10, `esp_flash.py`) เพิ่ม `PowerOnFlash()` ก่อน `SPI_ATTACH` / `ReadJedec` · tests C# 59 + Android `:esp32` + Python 16 ผ่าน · **ทดสอบจริงบน `COM5` (`ESP32-P4 rev v3.2`):** อ่าน `app0 = 6,553,600 B (0x640000)` และ `JEDEC 0x184068 (16 MB Boya)` ผ่านครบ |
@@ -188,6 +192,62 @@ This page documents common issues encountered during development and their solut
 
 ---
 
+## T276 ESP32-S31 ไม่รับคำสั่งหลังสแกน (Flasher "บอร์ดไม่รับคำสั่ง") + แฟลชไม่ผ่าน
+
+**อาการ (2026-12-07/08, ผู้ใช้):** ESP32-AI-Flasher เชื่อมต่อ COM11 ได้ สแกนบอร์ดได้ log ไหล แต่ขึ้น
+"บอร์ดไม่รับคำสั่ง — น่าจะเป็นเฟิร์มแวร์อื่น (เช่น XiaoZhi)" — เหมือนไม่รู้จักบอร์ด · เคยเจอแบบเดียวกันตอนทำปุ่มหมุน (2026-12-06, T273) หายเมื่อรีเซ็ต
+
+**ตรวจ:** สคริปต์เปิด COM11 แบบเดียวกับ Flasher (และแบบ dtr/rts ปิด) — เขียนทุกบรรทัด timeout 2 วิ ทั้งที่ `loop()` ยังทำงาน (`[Health]` มาตามเวลา)
+= ฝั่งรับของ USB บนบอร์ดค้าง (Flasher ตั้ง `NotReading` เมื่อเขียนไม่ออก 2 วิ — ข้อความ "เฟิร์มแวร์อื่น" มีไว้สำหรับ XiaoZhi จึงทำให้เข้าใจผิด)
+· ยิงบรรทัดเล็ก 16,000 ครั้ง / สลับ CPU 80↔320 MHz 50 รอบระหว่างส่ง — ไม่ค้าง · **ทำซ้ำได้ 100 %:** รีเซ็ตแบบ `Loader.HardReset` ของ Flasher
+(DTR 0 / RTS 1 200 ms) แล้วส่ง `config` **ระหว่างบอร์ดบูต** หนึ่งบรรทัด → บูตเสร็จแล้วก็ไม่รับคำสั่งอีกเลย (รีเซ็ตแล้วรอบูตเสร็จก่อนส่ง = ปกติ)
+
+**สาเหตุ:** `HWCDC::begin()` ของ Arduino 4.0 (core ของ S31) `disable` + **`clr_intsts`** interrupt ของ USB Serial/JTAG ทุกตัว รวม
+`SERIAL_OUT_RECV_PKT` — packet ที่ PC ส่งมาระหว่างบูต (การเชื่อม USB ไม่ถูกรีเซ็ตด้วย RTS: พอร์ตยังเปิดอยู่ตลอด) อยู่ใน OUT endpoint แต่ flag ถูกล้าง
+ไม่มี interrupt มาอ่าน → endpoint เต็ม → host NAK ทุก packet ต่อจากนั้น · TX (log) ไม่โดนเพราะ `write()` เติม FIFO จาก task เองได้
+· Arduino 3.3.12 (บอร์ด S3) ไม่ล้าง flag ใน `begin()` → interrupt ที่ค้างทำงานทันทีที่ติดตั้ง ISR = ไม่เป็น
+
+**แก้ (`firmware-s31/src/main.cpp` เท่านั้น):** `usbRxLost()` — มีข้อมูลใน FIFO (`serial_out_ep_data_avail`) แต่ `int_raw` ไม่มี OUT_RECV_PKT และคิว
+ว่าง = หาย → อ่านออกใน critical section (ISR ติดตั้งบน core ของ `setup()`/`loop()` — ปิด interrupt ของ core นี้แล้ว ISR อยู่กลางทางไม่ได้)
+· เรียกทันทีหลัง `Serial.begin()` (เก็บไว้ให้ `pollConsole()` แรกรันก่อนสิ่งที่เข้าคิวทีหลัง — log `[USB] read N byte(s) ... while the board was booting`)
+และตรวจทุกรอบ `pollConsole()` (ต้องเจอ 2 รอบติด, log `[USB] N byte(s) from the PC waited with no USB interrupt`) · `pollConsole` แยกส่วนตัดบรรทัดเป็น `consoleFeed()`
+
+**ผล:** รีเซ็ต + ส่ง `config` ระหว่างบูต 6 ครั้ง × 4 รอบ: ไม่มี timeout (บรรทัดที่ 2 รอ ~260 ms จน `Serial.begin()`), ตอบ CONFIG ครบ 7 ครั้ง · ยิง 6,000+ บรรทัด
+ไม่มี `[USB]` ผิดจังหวะ
+
+**ปัญหาที่ 2 — แฟลชไม่ผ่าน:** `pio run -t upload` / esptool ขึ้น `No more data to read from the serial port` ทุกครั้ง (ถอดเสียบสายแล้วก็ยัง)
+· trace: SYNC ตอบ แต่ `GET_SECURITY_INFO` ไม่ตอบใน 3 วิ · SLIP ตรง (`rom_lag`): ROM ตอบแต่ละคำสั่ง**เมื่อ packet ถัดไปมาถึง** (ส่ง `0xC0` เปล่าตามหลัง
+แล้วคำตอบมา) = ROM ก็เจอ flag มาก่อนข้อมูลอ่านได้ · ช่วง T275 (2026-12-07) แฟลชผ่านปกติ — ยังไม่รู้ว่าอะไรเปลี่ยน
+· ทางออก: `tools/esptool_s31_push.py` = esptool ตัวเดิม + ส่ง `0xC0` เปล่าเป็น packet แยกหลังทุกคำสั่ง, ใช้ **`--no-stub`** (กับ stub: stub เริ่มแล้ว
+`READ_REG` ไม่ตอบ — `0xC0` ที่ค้างทำให้ SLIP ของ stub เพี้ยน) · แฟลช 4.5 MB ~70 วิ, hash ผ่าน · ESP32-AI-Flasher / Studio / แอปมือถือยังไม่มีทางนี้
+
+---
+
+## T275 ธีมหน้าหลัก ESP32-S31 ใหม่ 5 แบบ — วงแหวนรอบนอกเป็นนาฬิกา
+
+**ความต้องการ (2026-12-07, ผู้ใช้):** 5 ธีมหน้าหลัก (T274) ไม่สวย ไม่ล้ำสมัย · คอนเซ็ปต์เดียว: วงแหวนรอบนอกสื่อถึงนาฬิกา · ปรับธีม สไตล์ การแสดงผลได้หมด
+
+**สาเหตุที่ดูไม่ดี (ดูจากภาพจับจอ 5 ธีม):** วงเวลา 3 ชั้นหนา ๆ หลายสีเหมือนแถบโหลด · ของประดับแย่งกันทุกชั้น ไม่มีลำดับสำคัญ ·
+ตัวเลขเวลา Orbitron 32 px เป็น bitmap 1 บิต (ขอบแตก ไม่ anti-alias) และเล็ก · วาดใหม่ทุกวงทุกเฟรม ~80 ms (`uistat`: นาที 18 ms, ชั่วโมง 14, glow 13 …)
+
+**แก้:** เขียนใหม่เป็น `firmware-s31/src/ui/HudArt.*` (C++ ล้วน) — 5 ธีม ฮาโล / เตาพลังงาน / เรดาร์ / นีออน / โครโนกราฟ แต่ละธีมแสดงชั่วโมง-นาที-วินาทีบนวงนอกต่างกัน,
+ฟอนต์ตัวเลขเวกเตอร์ของเราเอง, วาด 3 ชั้น (base ต่อธีม / overlay เมื่อเปลี่ยน / live ต่อเฟรมผ่านตารางพิกเซลเรียงตามมุม) — รายละเอียดใน [[31-Guition-JC3636F118C-ESP32-S31]]
+· พรีวิวบน PC ด้วยโค้ดเดียวกัน: `tools\hud_preview\build.bat` (ทำ 20 ภาพ + sheet ในไม่กี่วินาที แทนการแฟลช ~4 นาทีต่อรอบ)
+
+**ปัญหาระหว่างทำ:**
+1. **บูตวน Guru Meditation "Breakpoint" (Core 1)** — addr2line: `ink()` ← `drawText()` = stack ของ task `ui` (6 KB) ล้น: Pen (รูปทรง 44 ชิ้น ~1.9 KB) หลายอันใน
+   `renderOverlay` (switch ของแต่ละธีม + lambda ที่ inline รวมกันเป็น frame เดียว) → Pen เหลือ 20 ชิ้น, ใช้ Pen เดียวซ้ำใน `drawPod`, ส่วนของแต่ละธีมเป็น lambda
+   `HUD_NOINLINE`, `ink` / `drawText` / `drawPod` / `ripple` ไม่ inline, task `ui` 10 KB · `uistat` บอก stack ที่ไม่เคยใช้ (วัดได้ ~4.9 KB)
+2. **เปลี่ยนธีมค้าง 3.5 วิ** (80 MHz ตอนบอร์ดหลับ) — libm ของ S31 ช้า: `atan2f` / `expf` / `cosf` / `fmodf` ต่อพิกเซล 130,000 จุด → `angleOf()` polynomial
+   (คลาด ~0.001°), ตาราง `exp(-x)`, แสงทิศทางคิดจาก dx/dy (cos(a−θ) = (dx sinθ − dy cosθ)/r), `wrap360` แทน fmodf, bbox ต่อรูปทรงใน Pen (ข้ามรูปที่ไกลกว่าที่เจอแล้ว)
+   → base 0.5 s ที่ 320 MHz (ตอนผู้ใช้กดเมนู CPU วิ่ง 320) / 0.9–1.3 s ที่ 160 / 2.5 s ที่ 80
+3. **เปลี่ยนสถานะ AI (ฟัง → คิด → พูด) จะวาด overlay ใหม่ทั้งหมด (~0.28 s ที่ 160 MHz)** — ทำให้วงเสียงสะดุดตอนเริ่มพูด → key แยก 3 ชุด: overlay ทั้งหมด (นาที / ไมค์ / Wi-Fi /
+   แบต), บรรทัดสถานะ (`renderState`: คืนแถบจาก base แล้วเขียนใหม่), บรรทัดวันที่/อากาศ (`renderLine`) · ปุ่มที่กำลังใช้เรืองเป็นชั้น live แทน · Wi-Fi bars hysteresis 3 dB
+
+**ผล (วัดบนบอร์ด COM11, 160 MHz):** ต่อเฟรม copy 7.6–8.2 + motion 11–15 ms (เดิม ~80) · จับภาพ 5 ธีมทั้งตอนว่างและตอนพูดตรงกับพรีวิว PC · คืนค่าบอร์ดเป็นธีม 0 ตามเดิม
+
+---
+
 ## T218: หน้าประวัติคาดการณ์ค้าง จิ้มไม่ไป + esp-aes Failed to allocate memory
 
 **อาการ (ผู้ใช้, 2026-11-18, S3):** เปิดประวัติคาดการณ์ล่วงหน้า (🔔 → คาดการณ์) แล้วจอหน่วง จิ้มไม่ค่อยไป และ log มี
@@ -216,6 +276,202 @@ P4 แฟลช + ภาพหน้าจอ (แจ้ง 51 + ข้าม 18
 
 **บทเรียน:** อย่าอ่านไฟล์ / ทำงานหนักใน `draw()` — `UiManager::frame` วาดทุกเฟรม · บน S3 ก้อนหน่วยความจำเล็กๆ จำนวนมาก (`std::string`) กิน RAM ภายในที่ TLS ต้องใช้
 ถึงข้อมูลจะอยู่ใน PSRAM ก็ตาม · ยังเหลือ: tool `market_anticipation` action `summary` ยังสร้าง 240 มุมมองพร้อมเหตุผลครั้งเดียวตอนผู้ใช้ถาม (ใช้เหตุผลนับหมวด "ทำไมไม่แจ้ง") → แก้ใน T219
+
+---
+
+## T273 บอร์ด Guition JC3636F118C (ESP32-S31) — ซอร์สเดียวกันบน Arduino 4.0 / IDF 6.1
+
+**ความต้องการ (2026-12-05, ผู้ใช้):** มีบอร์ดใหม่ Guition JC3636F118C (ESP32-S31NRV16, จอกลม 1.8" knob) → ทำเฟิร์มแวร์ให้ (ผู้ใช้ติดตั้ง platform
+pioarduino 61.04.00 เอง — คำสั่งติดตั้งของ Claude ถูกระบบสิทธิ์ปฏิเสธ)
+
+**ข้อจำกัด:** ESP32-S31 มีใน Arduino-ESP32 **4.0.0 / ESP-IDF 6.1.1** เท่านั้น (pioarduino 61.04.00, 2026-11-19) — บอร์ดอื่นอยู่บน 55.03.312
+(Arduino 3.3.12 / IDF 5.5.5) → `firmware-s31/` มี `core_dir = .pio-core` ของตัวเอง (`src_dir = ../src`): framework 4.0 + libs (~2 GB) + GCC 15 ไม่ทับ `~/.platformio`
+· ขาจาก Guition GitHub (`components/board/guition_boards/jc3636f118/board_pins.h` + yaml) — หน้าเว็บของร้านไม่มีตารางขา
+
+**สิ่งที่ IDF 6.1 ทำให้ซอร์สเดิม build ไม่ผ่าน (แก้ให้ build ได้ทั้งสอง core):**
+1. `fatal error: mbedtls/gcm.h` — IDF 6.1 ใช้ **mbedTLS 4.1.1** (TF-PSA-Crypto): gcm / sha256 ย้ายไป `mbedtls/private/`, `mbedtls_pk_get_type()` ถูกถอด
+   → `src/util/CryptoCompat.h`: `Sha256`, `gcmEncrypt/Decrypt`, `isEcP256`, `init()` — mbedTLS 3 เรียกฟังก์ชันเดิมทุกตัว (ไบต์เข้า/ออกเหมือนเดิม: ความลับที่ seal ไว้ใน NVS
+   ยังเปิดได้), mbedTLS 4 ใช้ PSA (`psa_hash_*`, `psa_aead_encrypt/decrypt` ที่เขียน ciphertext || tag ต่อกัน → แยก tag เองให้ layout ของ SecretBox เหมือนเดิม,
+   `mbedtls_pk_can_do_psa(ECDSA SHA-256)`)
+2. `'i2s_port_t' does not name a type` — IDF 6 ถอด enum (`I2S_NUM_0` = `#define 0`) → `constexpr auto kPort = I2S_NUM_0`
+3. link: `undefined reference to dsps_dotprod_f32_ae32` — esp-dsp ตัว `_ae32` เป็น assembly ของ Xtensa, S31 เป็น RISC-V → `EchoCanceller.h` ใช้เฉพาะ `__XTENSA__`
+4. ไม่มี ESP-SR สำหรับ esp32s31 ใน libs (มี esp32s3 / esp32p4) → `WakeWord.cpp` เป็น stub เมื่อไม่มี `esp_afe_sr_iface.h` (ไม่มีคำปลุก: แตะจอ / เสียงดัง) ·
+   `pio_sr_model.py` / `make_release.py` ข้าม `srmodels.bin` เมื่อ SDK ของชิปไม่มี `espressif__esp-sr`
+
+**บั๊กที่เจอระหว่างทาง (Watcher, T233):** `UiManager::present()` ของจอกลมวาดแถบละ 8 แถว แต่ 324 / 8 = 40.5 → แถบสุดท้ายอ่าน `srcOf[324..327]` เลยตาราง
+(ค่าขยะ → แถวของ canvas เกิน 240) และเขียน 4 แถวใต้แถบ → แถบสุดท้ายสั้นตามจริงแล้ว
+
+**ผล:** `cd firmware-s31 && pio run` ผ่าน — `firmware.bin` 3,687,264 B (69.3 %), RAM 91.7 KB · `make_release.py --board jc3636f118` ได้ factory (bootloader 0x2000)
++ app · build `esp32s3` / `watcher` / `jc3248w535` ผ่าน · host tests 4,543 ผ่าน (HEAD เดิมก็ 4,543) · **ยังไม่ได้ลองบนบอร์ดจริง** — สิ่งที่ต้องตรวจ: [[31-Guition-JC3636F118C-ESP32-S31]]
+· เคล็ด: `$env:SCONSFLAGS="-k"` ก่อน `pio run` = เห็น error ทุกไฟล์ในรอบเดียว (ค่าปกติหยุดที่ไฟล์แรก)
+
+**บนบอร์ดจริงของผู้ใช้ (COM11, ESP32-S31 rev v0.0 — สำรอง flash 16 MB โรงงานไว้ที่ `_backup/` ก่อนแฟลช):**
+5. **บูตค้างหลัง `[UI] 240x240 square …`** (ไม่มี log ต่อ, ไม่รีบูต) — เฟรมแรกส่งด้วย DMA ของ LovyanGFX (`writePixelsDMA`) ไม่จบ: LovyanGFX 1.3.1 เขียน register
+   ของ GDMA เองและไม่มี layout ของ S31 (`fillScreen` ที่ใช้ CPU เติม FIFO ก่อนหน้านั้นผ่าน) → `LGFX_JC3636F118.hpp`: `cfg.dma_channel = 0` (ทุกอย่างผ่าน FIFO) +
+   SPI 80 MHz (Guition ใช้) → บูตครบ, push 360×360 = 22.5 ms (40 MHz = 35 ms)
+6. `analogReadResolution() is not supported on ESP32-S31` ทุกบูต → `#if !defined(CONFIG_IDF_TARGET_ESP32S31)`
+7. อ่าน console ไม่ได้เลยหลังแฟลช — log บูตออกก่อนเปิดพอร์ต และการกด RTS เองไม่รีเซ็ตชิป → `esptool --after hard-reset chip-id` แล้วเปิดพอร์ตทันที
+   (dtr/rts ปิด) ได้ log ครบ · สคริปต์ Python ที่รันด้วย `-I` ไม่สน `PYTHONUTF8` → `sys.stdout.reconfigure(encoding="utf-8")` (log มีภาษาไทย)
+8. **หน้าหลักใหม่ (ผู้ใช้ขอ "ล้ำสมัย เหมาะกับจอวงกลม"):** `RoundHud` วาด 360×360 เต็มจอ — รุ่นแรกคิด float / `fmodf` / `expf` ต่อพิกเซล = **90 ms/เฟรม** (~8 fps) →
+   ตารางพิกเซลเชิงขั้วคำนวณครั้งเดียว (มุม 15 บิต + น้ำหนักนิ่ง + เลข segment/แท่ง) ต่อเฟรมเหลือ integer, ปุ่ม/ชื่อเกจวาดลงพื้นหลังเฉพาะตอนเปลี่ยน → **~17 ms**
+9. heredoc ของ bash แปลง backslash-0 ในสตริง C++ เป็นไบต์ NUL จริง และ backslash-n เป็นขึ้นบรรทัดจริงในไฟล์ .cpp (ตามที่ CLAUDE.md เตือน) — แก้ด้วย Edit tool / ไฟล์ชิ้นส่วนแทน
+10. ลำโพง/ไมค์: tone 1 kHz ส่งถึง DAC (echo ref 0.12) แต่ไมค์ไม่ขยับ · ไมค์ PDM ทั้งสองช่องได้ค่าเดียวกัน → รอผู้ใช้ยืนยันว่าลำโพงมีเสียงไหม
+11. **AI หลุดบ่อย ("No reply to setup in 15 s", 1008 session already connected):** ws_write 1 KB ค้าง 3.6 วิ, setup 44 KB ใช้ 28 วิ — `nettest`:
+    Wi-Fi 6 อัปโหลด **3.4 KB/s** เทียบ b/g/n จุดเดียวกัน **46.9 KB/s** → `WIFI_NO_11AX` ใน pins_config → `AgentSession` ตั้ง `esp_wifi_set_protocol(b|g|n)`
+    (console `wifiproto ax|n` เทียบได้)
+12. **หมุน knob ไม่มีอะไรเกิด:** interrupt นับได้ 0 บน S31 → อ่านด้วย `esp_timer` 1 kHz · ขา A เด้ง (bounce) มากกว่า B ~15 เท่า → debounce 3 ms ต่อขา
+13. **หูฟังมีไมค์ (TRRS 4 ขีด) ในแจ็ค 3 ขีด เงียบ:** กราวด์หูฟังไม่แตะ → ได้ยินแค่ ซ้าย−ขวา ซึ่งเป็น 0 (ส่งเสียงเดียวกันสองข้าง) → `spkmode anti`
+    (ช่องขวากลับเฟส, เก็บใน NVS) · ยังไม่ได้ยืนยันว่ารูกลมข้างสวิตช์คือแจ็ค 3.5 มม.
+14. **หูฟัง Bluetooth (A2DP) — hybrid build:** libs ของ S31 เป็น BLE อย่างเดียว → `custom_sdkconfig` Bluedroid + Classic + A2DP; ปัญหาระหว่างทาง 6 ข้อ
+    (core ในโปรเจค, PSRAM ถูกเปลี่ยนเป็น quad, `USB_CDC_ON_BOOT` ซ้อน, LE Audio ค้าง, sdkconfig เก่าทับ, header/lib ของ Bluedroid + controller BR/EDR) —
+    รายละเอียดใน [[31-Guition-JC3636F118C-ESP32-S31]] · ลด bitpool ด้วย `esp_a2d_source_set_pref_mcc` → Earbuds X7e ปฏิเสธ START (stream ถูก reconfigure ระหว่าง START) → เอาออก
+15. **เสียงหูฟัง BT "ขาดๆหายๆ กระตุก และเสียงเบา" (Earbuds X7e, 2026-12-06):** วัดระหว่างเล่นเพลงจาก SD: คิว 88 → 139 → 328 → 88 ms —
+    Bluedroid หยุดดึง PCM เมื่อคิวส่งเต็ม (วิทยุเป็นของ Wi-Fi ชั่วขณะ: L2CAP congestion) แล้วดึงชดเชยได้ถึง 2 เท่า (`btc_a2dp_source.c` เก็บหนี้ไว้)
+    แต่เพดาน 200 ms ของเราตัดเสียงที่ค้างทิ้ง = ข้ามเป็นช่วง ๆ · และหูฟัง **START สตรีมช้า 1–2 วิ** หลังพัก 3 วิ → ต้นคำตอบ AI 1–2 วิหาย (ring 0.5 วิเต็มแล้วทิ้ง)
+    → `BtSpeaker.cpp` ใหม่: ring **4 วิ**, ตัดคิวเฉพาะเกิน 3 วิ, เริ่มเล่นเมื่อมี 150 ms (กันช่วงสะดุดของวิทยุ), clock drift แก้ด้วย resampler (≤0.4 %),
+    ความหน่วงจาก START ช้าเรียกคืนด้วย**การย่อช่วงเงียบระหว่างคำ** (chunk 20 ms ที่ peak < 200 ต่อจากอีก chunk เงียบ ขณะคิว > 250 ms) — ไม่ตัดเสียงจริง ·
+    **เสียงเบา:** (1) Claude ลด `aivolume` / `volume` เป็น 30 ตอนทดสอบหูฟังสาย (กราฟเสียงยกกำลังสอง = 9 %) → คืน 95 / 70 · (2) เพิ่ม **AVRCP absolute volume**
+    แบบมือถือ (หูฟังรองรับ: ตั้ง 86 % ตอนต่อ, ปุ่มบนหูฟังแจ้งกลับมาแล้วจำไว้ NVS `btvol`; console `bt volume <0-100>`)
+    · ผล: เพลง SD คิวนิ่ง 166–194 ms, pull gap ≤ 29 ms, underrun 0 · คำตอบ AI (นับ 1–6) START ~1 วิ → ย่อช่วงเงียบ 940 ms → คิว 956 → 150 ms ใน 3 วิ,
+    ไม่มีตัด / underrun · บางช่วงลิงก์ส่งได้ช้ากว่าเวลาจริง 3–8 % (คิวโตทั้งที่ไม่มี stall) แม้ปิด session AI — ไม่ใช่ไมค์อัปโหลด และ `wifips none|min` ไม่ต่างกัน
+    → สภาพคลื่น 2.4 GHz / หูฟังต่อมือถือพร้อมกัน; ถ้ายังสะดุด ขั้นต่อไปคือลด bitrate SBC (ต้องรอ reconfigure เสร็จก่อน START)
+    · console ใหม่: `bt` แสดง buffered (max) / underruns / cut / pauses shortened / pull gap max / drift / headphone volume, `bt log on|off`, `wifips none|min|max`
+16. **ยังกระตุก (AI น้อยลง, เพลง mp3 เยอะ):** (1) ลด bitpool แบบรอ reconfigure เสร็จก่อน START → หูฟังตัดการเชื่อมต่อทันทีที่ขอ reconfigure;
+    Bluedroid ล้าง codec ที่เลือกไว้ทุกการเชื่อมต่อ → เลิกขอ (หลุดตอนขอ = ไม่ขออีก) · (2) เพลง SD ปกติ / BT ได้สิทธิ์ก่อน / ปิด Wi-Fi: บอร์ดป้อนทันเวลาทุกแบบ
+    → เสียงหายในอากาศ · (3) กำลังส่ง ACL เดิมเพดาน **+4 dBm** → 0..12 dBm (ชิป −18..+18) + SBC **200 kbps** (จาก 328) ด้วยแพตช์
+    `tools/pio_s31_bt_patch.py` (global `esp32ai_sbc_bitrate` ใน `btc_a2dp_source.c`; bitpool อยู่ในหัวเฟรม จึงไม่ต้อง reconfigure) — libs build ใหม่ 24 นาที ·
+    รอผู้ใช้ฟัง (console `bt kbps <n>` / `bt power <dBm>` ปรับได้โดยไม่ต้อง build)
+17. **วิทยุ / MP3 แทบไม่กระตุกแล้ว แต่ AI ยัง "ขาด ๆ หาย ๆ เป็นช่วง ๆ":** `bt` หลังทดสอบ: underrun 0, คิวสูงสุด 2.4 วิ, ย่อช่วงเงียบ 1,520 ms,
+    pull gap สูงสุด 359 ms · ต่างจากเพลง: ระหว่างคำตอบ Wi-Fi รับเสียง Gemini (~64 KB/s) พร้อม A2DP และสตรีมเริ่มใหม่ทุกคำตอบ (START ช้า ~2 วิ → คิวค้าง) ·
+    คิวที่ค้างคือเบาะกันเสียงเน็ตมาช้า แต่การย่อช่วงเงียบเดิม (ทุกช่วง > 20 ms จนคิวเหลือ 250 ms) ใช้เบาะหมด → ย่อเฉพาะตอนคิว > 1 วิ และเก็บ 120 ms
+    แรกของทุกช่วงเงียบ · เพิ่ม log `[BT] sound …` ทุกครั้งที่สตรีมพัก (หูฟังเริ่มช้ากี่ ms, อากาศค้าง ≥ 100 ms กี่ครั้ง, คิวสูงสุด, บอร์ดป้อนไม่ทัน)
+    ใช้คู่กับ `[Audio] จบคำตอบ` (เน็ตส่งเสียงทัน %) · `bt kbps` มีผลที่ START ถัดไป (Bluedroid คำนวณ bitpool ทุกครั้งที่สตรีมเริ่ม) · รอผู้ใช้ฟัง
+    (Wi-Fi หลังแฟลช: hotspot HONOR X9d ไม่อยู่ในระยะ, katebooncho_2.4G auth หมดเวลา reason 2 — ต้องเปิด hotspot ก่อนทดสอบ)
+18. **แจ็ค 3.5 มม. ไม่มีเสียงเลย (ลำโพง ปลั๊ก 3 ขีดและ 4 ขีด):** `spkmode anti` ค้างจากการทดสอบหูฟัง TRRS → ลำโพงที่รวมซ้าย + ขวาเป็นโมโนได้ 0 ·
+    ตั้ง `spkmode left` (ได้ยินทุกการต่อสาย) · ถ้ายังเงียบ: เทียบกับเฟิร์มแวร์โรงงาน (เล่นออก PCM510x ตัวเดียวกัน) · รอผู้ใช้ฟัง
+19. **รีบูตเองทุก ~15 นาที (`Reset reason: 5`, `Interrupt wdt timeout on CPU0`) — เจอใน log 30 นาทีขณะบอร์ดว่าง (4 ครั้ง):** ถอด stack สองคอร์ด้วย
+    addr2line: core 0 = วิทยุ (`phy_track_pll_timer_callback` ใน esp_timer / `scan_next_channel` → `phy_change_channel` ใน Wi-Fi task) ถือ lock บัส I2C ภายใน
+    (`regi2c_ctrl.c` `mux`) แล้วขอ `rtc_spinlock` ใน `temp_sensor_get_raw_value()` · core 1 = อ่านแบต (`uiTask` → `analogReadMilliVolts` →
+    `adc_oneshot_read`) ถือ `rtc_spinlock` แล้วขอ lock บัส I2C = ABBA deadlock ใน IDF 6.1 (port S31) · อ่านใต้ `phy_get_lock()` ไม่พอ (เปลี่ยนช่องไม่ใช้ lock นั้น) ·
+    แก้: task วิทยุทุกตัวผูก core 0 → อ่าน ADC ทุกครั้งใน task `adc_core0` ที่ผูก core 0 (`src/util/AdcRead.*`) · ทดสอบ `adcstress 60 raw` (แบบเดิม)
+    ค้างภายใน 1 นาที (สองครั้ง) · `adcstress 540` (core 0): **อ่าน 1,715,056 ครั้งใน 9 นาที ไม่ค้าง**
+20. **AI เล่านิทานผ่านหูฟัง BT บน hotspot "ขาดหาย 4 ครั้ง":** `[BT] sound …` ทุกช่วง: air stalls 0, ran dry 0 (BT สะอาด) แต่ `[Audio] จบคำตอบ` =
+    เน็ตส่งเสียงทัน 66–70 % (กระตุก 2–3 ครั้ง นานสุด 2.6 วิ แม้บัฟเฟอร์ 3 วิ) · `ask` เดียวกันตอนปิด BT = 122 % ไม่กระตุก → TCP window 5,760 B / round trip
+    ที่ยาวขึ้นเมื่อ Wi-Fi แบ่งวิทยุกับ A2DP (เดียวกับ T238) → `firmware-s31` `custom_sdkconfig`: TCP window 28,720 / send buffer 22,976 / recvmbox 22 ·
+    ✅ ผู้ใช้ลองแล้ว: "AI ผ่านหูฟังไม่ขาดแล้ว"
+21. **ผู้ใช้: แยกเฟิร์มแวร์ S31 ออกจาก S3 (กันบอร์ดอื่นพัง):** `firmware-s31/src` + `include` + `partitions_sr.csv` = สำเนาของตัวเอง (แบบ `firmware-p4/`),
+    `platformio.ini` ชี้โฟลเดอร์ตัวเอง (`-I include` ด้วย — เดิม `-I ../include` จะดึง `pins_config.h` ของ S3), `make_release.py` อ่านเวอร์ชัน / secrets จาก
+    `firmware-s31/` · `src/` / `include/` ของ S3 คืนเป็น HEAD (ก่อน T273) เว้นแก้บั๊ก Watcher `srcOf` · สำรองไว้ก่อนคืน: patch + ไฟล์ใหม่ 8 ไฟล์ ·
+    S31 build ได้ image เท่าเดิม, S3 ทุก env build ผ่าน, host tests ผ่าน · path `src/…` ของงาน T273 ในข้อ 1–20 = `firmware-s31/src/…` แล้ว
+22. **แจ็ค 3.5 มม. เงียบแม้ `spkmode left`:** แฟลชเฟิร์มแวร์โรงงานชั่วคราว (สำรอง 16 MB ของเราก่อน) → ผู้ใช้ได้ยินเสียงที่แจ็ค = ฮาร์ดแวร์ปกติ · แกะ image
+    โรงงาน: `i2s_std_config_t` ขาเหมือนเรา (ไม่มี MCLK) แต่ `clk_src` = APLL (19) และมีแม่แบบ slot 16-bit ใน slot 32-bit (BCK 64 fs) · ของเรา XTAL 40 MHz →
+    12.288 MHz ด้วยตัวหารเศษ = BCK สั่น ให้ PCM5100A (PLL จาก BCK) ไม่ล็อก → `firmware-s31`: APLL + slot 32-bit (`SPK_I2S_APLL_64FS`) · เขียน flash คืน
+    + แฟลชใหม่ บูตปกติ ค่าตั้งครบ · ผู้ใช้: ยังเงียบ → แกะต่อ: DAC init ของโรงงานเริ่มด้วย pinMode(50, OUTPUT) + digitalWrite(50, !mute) — ใช้ GPIO 50
+    ที่เดียวใน image = **XSMT (soft mute) ของ PCM5100A** ที่ไฟล์ Guition ไม่บอก → `DAC_XSMT_PIN 50` ขับ HIGH หลัง I2S เริ่ม · ปลั๊กผู้ใช้ TRRS (ขีดดำ 3 ขีด)
+    → `spkmode anti` · ✅ ผู้ใช้: "หูฟังมีเสียงแล้ว" และลำโพงปลั๊ก 3 ขั้ว (ไม่มีไมค์) "เสียงออกปกติ" — ออกทั้งสองแบบ
+23. **knob ใช้ไม่ได้ + ระดับเสียงสองที่ "ไม่ประสานกัน":** `knob` หลังหมุน: A 68 / B 84 changes แต่ 0 step (debounce 3 ms + Gray code ทิ้งการกระโดด 2 บิต)
+    → อัลกอริทึม `iot_knob` (3 ms, debounce 2 tick, ขาที่เปลี่ยนก่อนบอกทิศ) แบบเฟิร์มแวร์โรงงาน · knob ปรับแค่เสียง AI → ปรับเพลง / วิทยุเมื่อกำลังเล่น
+    (แบบปุ่ม VOL บอร์ดอื่น) · หน้าเล่นเพลงกับตั้งค่า "ความดังวิทยุ / เพลง" เป็นค่าเดียวกัน (ทดสอบ `set volume 50` → หน้าเล่นเพลง 50 %)
+    · ผู้ใช้: "ขยับแค่ครั้งเดียวแล้วนิ่ง" (`knob`: A 126 / B 76 changes, net 0 — ขา A เด้งทำให้การจับคู่ "ขาไหนก่อน" เลื่อนครึ่งรอบ ทิศกลับสลับกัน)
+    → ตารางสถานะเต็มรอบแบบ Ben Buxton (0 step) → พอร์ต iot_knob ทีละบรรทัด (0 step) → `knob log` (สัญญาณจริง 2 kHz): **ไม่ใช่ quadrature — แต่ละคลิก
+    ดึงขาเดียวลง ~60–110 ms: A = ตามเข็ม, B = ทวนเข็ม** → นับ 1 step ต่อจังหวะ (ต่ำค้าง 2 ms หลังสูงค้าง 2 ms), จำลองกับ log: +3 / −3 · ✅ ผู้ใช้: "ขยับได้แล้ว"
+25. **ระดับเสียงไม่เป็นมาตรฐานเดียว + "เพลง 1 → 5 → 0":** toast "เสียงเพลง / วิทยุ 95%" กว้างเกิน ~216 px → `drawFitted` ตัดท้ายเหลือ "…วิทยุ 9…" (เห็นหลักแรก)
+    → toast สั้น "เสียงเพลง N%" / "เสียง AI N%", knob 1 % ต่อคลิก 0–100 ทั้งคู่ (AI floor 10 ออก, `Settings.cpp` ไม่รีเซ็ตค่าต่ำกว่า 10 เป็น 80 แล้ว), picker ระดับเสียง
+    แสดงค่าจริง, บันทึก NVS แบบรวมคลิก (150 / 300 ms) · ทดสอบด้วย `knob step` + ภาพหน้าจอ: 20 → 17 "เสียง AI 17%", 35 → 31 "เสียงเพลง 31%"
+26. **หมุนจอ 180° ไม่มีผล (แอป Flasher / ตั้งค่า):** `setRotation(3)` ตั้ง `_turn = 2` — เมนู (canvas) หมุน แต่หน้าหลัก HUD (native 360×360) push ตรงไม่สน `_turn`
+    ทั้งภาพและการแตะ → `UiManager::frame()` กลับลำดับพิกเซลเมื่อ `_turn == 2` + `mapTouch()` native กลับ x / y · ภาพหน้าจอยืนยัน (บอร์ดผู้ใช้ตั้ง rotation 3 ไว้แล้ว)
+27. **JBL Clip 3 ต่อไม่ได้ / เปิด Earbuds แล้วขึ้นชื่อ JBL:** incoming connection ของ Earbuds บันทึกด้วยชื่อที่ค้าง + disconnect ของความพยายามที่แพ้ทับสถานะ
+    → ติดตามอุปกรณ์ของลิงก์จริง (`gLink`), อ่านชื่อจากอุปกรณ์ทุกครั้ง · JBL: `ACL link failed (0x11e)` = **Invalid LMP Parameters** ภายใน 0.2 วิ ทุกครั้ง แม้ปิด Wi-Fi
+    (ไม่ใช่ coexistence) · หน้า Bluetooth บอกเหตุที่ต่อไม่สำเร็จ · รอบ 2: กำลังส่ง stock ก็ 0x11e, ไม่มีกุญแจเก่าของ JBL, แม้ลิงก์ ACL เปล่า
+    (`bt name`) ก็ถูกปฏิเสธใน 0.2 วิ (ที่อยู่ปลอม = page timeout 5 วิ) → ความเข้ากันระดับ LMP ระหว่าง controller ของ S31 (IDF 6.1.1) กับ JBL
+    · เทียบเฟิร์มแวร์โรงงาน (IDF 6.1-dev): ต่อ JBL ไม่ได้เหมือนกัน (page timeout แล้ว `Conn Exists 0x0b` ค้าง) แต่ต่อ Earbuds ได้ → **ข้อจำกัดของ S31 กับ JBL ตัวนี้,
+    ไม่ใช่เฟิร์มแวร์เรา** · ปิดเรื่อง · เขียน flash คืนครั้งแรกไม่ติด (ตรวจด้วย `verify-flash` แล้วเขียนซ้ำ)
+24. **"ต้องเปิดทั้งสองที่ 100 % จึงดัง — ตรวจระดับขยายเสียง":** มิเตอร์ใหม่ใน `audio`: ที่ 85–95 % เสียงพูด peak −1.5 dBFS, เพลง −5.7 dBFS (ถึง DAC เกือบเต็ม)
+    แต่ RMS เสียงพูด ~−21 dBFS · บอร์ด ES8311 ขยาย +12.5..+25.5 dB ใน codec ส่วนบอร์ดนี้เพดาน 0 dB → `SPK_MAKEUP_GAIN` +6 dB + limiter −1 dBFS
+    → เพลง RMS −22.0 → −16.4, AI −20.8 → −14.0 dBFS, ไม่ clip · รอผู้ใช้ฟัง
+
+## T272 ตรวจความถูกต้องการเปลี่ยนโมเดลหลัก Gemini 3.8 Live → Gemini 4 Live
+
+**ความต้องการ (2026-12-05, ผู้ใช้):** ตรวจว่าการเปลี่ยนโมเดลหลักจาก Live 3.8 เป็น Live 4.0 ถูกต้องตามข้อเปลี่ยนแปลงของ 4.0:
+(1) เลิก `thinking_budget` / ระดับ `XHIGH` → ใช้ `thinking_level` (ไม่ระบุ / MINIMAL = เร็วแบบ 3.8) · (2) `thinking_level` LOW / MEDIUM / HIGH รับเฉพาะ
+function แบบ `NON_BLOCKING` และเช็กสถานะด้วย `server_content.interaction_status` · (3) proactive audio ปิดไม่ได้ (`proactive_audio: false` = error) ·
+(4) ถอด affective dialog (ต้องไม่ส่ง config นี้)
+
+**เทียบเอกสาร Google (`aistudio.google.com/docs/models/gemini-4-live.md`, `live-api/thinking.md`, `tools.md`, `capabilities.md`, `api-reference/live.md`):**
+`setup.generationConfig.thinkingConfig.thinkingLevel` (MINIMAL / LOW / MEDIUM / HIGH) · `thinkingBudget` / `XHIGH` ไม่รองรับ · default ของ 4 Live = NON_BLOCKING,
+ที่ LOW+ ต้อง NON_BLOCKING และห้ามมี `scheduling` ใน FunctionResponse · `serverContent.interactionStatus` (`IN_PROGRESS` / `IDLE`) มากับ `turnComplete` ·
+`proactivity.proactiveAudio: false` = error · `enableAffectiveDialog` ถูกถอดจาก schema
+
+**ผลตรวจโค้ด (ครบ 4 เฟิร์มแวร์ `src/`, `firmware-p4/`, `firmware-s3-mini/`, `firmware-c3-mini/` + แอป Android `tools/mobile_app/`):**
+1. Thinking ✓ — `Gemini 4 Live` (index 3) ไม่ส่ง `thinkingConfig` (= MINIMAL) · `Gemini 4 Live Thinking` (index 4) ส่ง `thinkingLevel` low/medium/high ·
+   ไม่มี `thinkingBudget` / `XHIGH` ที่ไหนเลย · Android: `LiveGeminiService` ส่ง thinking เฉพาะรุ่น `gemini-3*`, `LiveWorker` เฉพาะ 3.8 Extended Thinking,
+   `LiveVoiceAlertEngine` เฉพาะ 3.1 → `gemini-4-live` บนมือถือ = MINIMAL เสมอ
+2. Function calling ✓ — `behaviorFor()`: Live4 = Blocking (tool เงียบ / ดึงเน็ต NON_BLOCKING + `SILENT` / `WHEN_IDLE` — ใช้ได้ที่ MINIMAL), Live4Thinking =
+   NonBlocking ทุกตัว + `responseScheduling()` คืน nullptr (C3 ใส่ `SILENT` เฉพาะ Blocking) · `GeminiLiveClient` อ่าน `serverContent.interactionStatus` ทุกโมเดล
+3. Proactive audio ✓ — ไม่มีการส่ง `proactivity` เลย (ทั้งบอร์ดและแอป)
+4. Affective dialog ✓ — ไม่มีการส่ง `enableAffectiveDialog` เลย
+
+**ทดสอบจริงกับ Google (P4 `COM5`, v4.9.34, `trace on`, ตั้งค่าเดิม model 3 / thinking 2 — คืนค่าแล้ว):**
+- `gemini-4-live` (MINIMAL): `ask 25 คูณ 17` → `toolCall calculate` → toolResponse (BLOCKING) → "425 ค่ะ" · `ask อากาศกรุงเทพ` → `get_weather`
+  (NON_BLOCKING, turnComplete ก่อน) → ผลมาใน 2.3 วิ → เล่าอากาศครบ
+- `set model 4` (`gemini-4-live thinking=high`): `Setup complete` · `turnComplete` มี `interactionStatus` → log `turn complete … - still reasoning` ระหว่างคิด ·
+  `get_weather` NON_BLOCKING → ตอบครบ · ไม่มี error / close ทั้งสองโหมด
+
+**ที่ไม่ตรง (แก้ใน T272 ครบ 4 เฟิร์มแวร์):**
+1. **ค่าเริ่มต้นยังเป็น 3.8 Live** — `SettingsData::model = 0` และค่า NVS ผิดถูกตั้งเป็น 0 → เครื่องใหม่ / ล้างค่าใช้ 3.8 ทั้งที่โมเดลหลักคือ 4 Live
+   → ค่าเริ่มต้น = `LiveModel::Live4` (เครื่องที่เลือกโมเดลไว้แล้วไม่เปลี่ยน — บอร์ดที่ตรวจทั้ง P4 `COM5` และ WS154 `COM9` ตั้ง 3 ไว้แล้ว)
+2. **เมนูตั้งค่าหมวด AI แสดง "3.1 Flash" เมื่อเลือก Gemini 4 Live / 4 Live Thinking** (S3 ทุกรุ่น + P4: `s.model == 0 ? … : (s.model == 1 ? … : "3.1 Flash")`)
+   → ตารางชื่อย่อ `3.8 Live / 3.8 Thinking / 3.1 Flash / 4 Live / 4 Thinking` + `static_assert` ขนาดเท่า `LiveModel::Count`
+3. log "AI ไม่ตอบ" บอกสาเหตุ proactive audio เฉพาะ 3.8 / 4 Live → ทุกรุ่นยกเว้น 3.1 (รุ่น Thinking ก็ปิด proactive audio ไม่ได้)
+4. คอมเมนต์ / ค่า define เก่า: `AgentTools.h` (ตาราง behavior), `ModelFallback.h` (ลำดับ fallback), `GEMINI_MODEL` ใน `GeminiLiveClient.h` + `secrets.example.h`
+   (ไม่ได้ใช้งานจริง) → `models/gemini-4-live`
+
+**โหมดแปลภาษา — Gemini 4 Live Translate (ผู้ใช้ถามต่อ 2026-12-05):** 4 Live Translate เป็น drop-in upgrade (แค่เปลี่ยนชื่อโมเดล), รับ `system_instruction`
+ตอนเริ่มเซสชัน (คงชื่อแบรนด์ / ศัพท์เฉพาะ / ระดับความสุภาพ), รับเสียงอย่างเดียว (PCM 16 kHz) ไม่รับข้อความ / tool และเปลี่ยน system instruction กลางเซสชันไม่ได้
+- **ตรวจ:** ทั้ง 4 เฟิร์มแวร์ + Android ใช้ `models/gemini-4-live-translate` เป็นหลัก (fallback 3.5) ✓ · ไม่ประกาศ tool ✓ · สลับทิศ (`live swap` / แตะจอ) = ปิดแล้วเปิดเซสชันใหม่ ไม่ได้แก้กลางเซสชัน ✓ ·
+  ผลเว็บของเซสชันเก่าถูกทิ้งด้วย `_sessionGen` ✓ · S3 / P4 กันข้อความ (แจ้งเตือน, เตือนความจำ, nudge) ระหว่างแปลตั้งแต่ T212 ✓
+- **บั๊กที่เจอ — S3-mini / C3-mini:** `deliverAnnouncements()` ไม่มีเงื่อนไขโหมดแปล → เตือนความจำ / แจ้งเตือนราคาที่ดังระหว่างแปลจะถูกส่งเป็น `clientContent` ข้อความ
+  เข้าเซสชันแปล (รับเสียงอย่างเดียว) → **แก้:** `if (_liveTranslate || _liveTranslatePending) return;` (รอจนกลับมาคุยกับผู้ช่วย เหมือน S3 / P4)
+- **เพิ่ม system instruction (เฉพาะรุ่น 4):** `livelang::translateInstruction()` ใน `util/LiveLang.h` (host test `livelang_translate_instruction`) — แปลอย่างเดียว ไม่ตอบ/ไม่เติมคำเอง,
+  คงชื่อแบรนด์ สินค้า บริษัท คน ticker และศัพท์เทคนิคเป็นต้นฉบับ (iPhone, Google, XAUUSD, RSI), ภาษาสุภาพเป็นธรรมชาติ, แปลเป็นไทยลงท้าย "ค่ะ" (เพศหญิง) / "ครับ"
+  (เพศชาย) ตามเสียงผู้ช่วยที่ล็อกไว้ (เพศกลาง = ไม่กำหนด) · รุ่น 3.5 fallback ไม่ส่ง (เหมือนเดิม)
+- **ทดสอบบน P4 `COM5` (แฟลช v4.9.36 + T272):** `tool live_translate {"target":"en","from":"th"}` → setup 652 B (มี instruction) → `translate session ready` ·
+  `live swap` → `-> th` setup 741 B (เพิ่มคำลงท้าย "ค่ะ") → ready · เซสชันทำงาน ~2 นาทีไม่มี error · `live stop` → กลับ `gemini-4-live, resumed session` แล้วจึงส่งข้อความ
+  "ออกจากโหมดแปลภาษาแล้ว" (ข้อความรอจนจบโหมดจริง) · **ยังไม่ได้ฟังคำแปลจริงกับ instruction:** เสียง TTS จาก PC ไม่ถึงไมค์บอร์ด (เสียงไทย
+  `Microsoft Pattara` ใช้ผ่าน System.Speech ไม่ได้, เสียงอังกฤษไม่มี transcript) → ต้องลองพูดจริง เช่น "อยากซื้อ iPhone ที่ Apple Store" แล้วดูว่าคำแปลคง "iPhone" / "Apple Store"
+- Wi-Fi ช่วงทดสอบอ่อน (`rssi -74`): uplink ช้าจนบอร์ดลดไมค์เป็น 8 kHz เอง (กลไกเดิม) — ไม่เกี่ยวกับการแก้นี้
+
+**P4 ไม่มีการแก้โหมดแปลของ T247 / T251 (พบระหว่างตรวจ, ผู้ใช้สั่งใส่ให้ P4):** `firmware-p4/src/util/LiveLang.h` เป็นรุ่นเก่า → บน P4 "ปิดโหมดภาษา",
+"ปิดโหมดการแปล", "ปิดโหมดแล้วไปภาษา", "Turn off the mode" ไม่หยุดการแปล, "หยุดแปล" ที่ได้ยินเป็น "หยุดแป๊บ" ไม่หยุด และผู้ช่วยพูด "เปิดโหมดแปลให้แล้ว"
+โดยไม่เรียก tool ก็ไม่มีอะไรเกิดขึ้น
+- **พอร์ต:** `LiveLang.h` = ฉบับ S3 (`stopWord` คำเพิ่ม, `stopWordAlone`, `claimsInterpreterOn`) · `AgentLiveModes.cpp`: `checkInterpreterClaim()`, `_liveLeftAt`, `stopWordAlone`
+  ใน `liveOnInput`, ข้อความออกจากโหมด "ขอแปลอีก = เรียก use_tool live_translate ใหม่" · `AgentSession.cpp` เรียก `checkInterpreterClaim()` ตอนจบ turn ·
+  console `live said <text>` (`CMD_LIVE_SAID`) · ส่วนปุ่ม BOOT (บอร์ดไม่มีทัช) ไม่ได้พอร์ต — P4 มีทัช
+- **ทดสอบบน P4 `COM5`:** `live said ฉันเปิดโหมดแปลภาษาไทยเป็นภาษาอังกฤษให้แล้วนะคะ` → เปิดแปล th→en เอง · `live said เปิดโหมดล่ามภาษาญี่ปุ่นให้แล้วค่ะ` → th→ja
+  และแปลเสียงพูดจริงในห้องเป็นญี่ปุ่นถูกต้อง (มี system instruction ของ T272) · `live heard ช่วยปิดโหมดภาษาด้วยนะ` → หยุด · `live heard เดี๋ยวหยุดแป๊บนึงนะ` → ไม่หยุด (ถูก)
+  · `live heard หยุดแป๊บ` → หยุด · `live said ตอนนี้ยังเปิดโหมดแปลไม่ได้ค่ะ` / `…เปิดโหมดแปลไหมคะ แล้ว…` → ไม่เปิด (ถูก) · ค่าบอร์ดไม่เปลี่ยน (model 3 / thinking 2)
+- **ขนาด image P4:** `esp32p4-r3` 6,533,328 B (เดิม v4.9.36 6,528,880 — T272 เพิ่ม ~4.4 KB) ยังอยู่ในช่อง 6,553,600 ·
+  **env `esp32p4-r3-zigbee` (ทดลอง ไม่อยู่ใน release) = 6,574,768 B เกินช่อง 21,168 B** — เกินมาตั้งแต่ v4.9.35 แล้ว (T270 Smart Life ไฟ / IR เพิ่ม image ปกติ
+  22,720 B ขณะที่ env นี้เหลือ ~17 KB)
+- **แก้ขนาด env zigbee (ผู้ใช้สั่งต่อ):** `riscv32-esp-elf-nm -S firmware.elf | grep ROOT_CA` เจอ `WEB_ROOT_CA_PEM` 3 ชุด (8,567 B) + `GOOGLE_ROOT_CA_PEM` 3 ชุด
+  (4,146 B) — `static const char X[]` ใน header ถูกคัดลอกลงทุก .cpp ที่ใช้ (`WebTools.cpp`, `WebToolsCommon.h`, `GzipHttpStream.h`, `GeminiLiveClient.cpp`,
+  `TextModelClient.cpp`, `MarketAnticipation.cpp`) → เปลี่ยนเป็น `inline const char X[]` (C++17: ลิงก์เกอร์รวมเหลือชุดเดียว) ใน `GoogleRootCA.h` ทั้ง 4 เฟิร์มแวร์
+  + `tools/gen_root_ca.py` (สร้างใหม่ได้ไฟล์เดียวกันทุกไบต์ ใบรับรองเหมือนเดิม) → **zigbee 6,549,328 B (เหลือ 4,272 B)**, `esp32p4-r3` 6,507,888 B — ลด 25,440 B ·
+  แฟลช `esp32p4-r3` บน `COM5`: Gemini (Google roots) + `get_weather` (open-meteo) + `get_market_quote` (TradingView) ผ่าน TLS ครบ
+
+**แอป Android PersonalAIBot-Mobile (ผู้ใช้สั่งตรวจต่อ, แอป 2.2.11 → 2.2.12):**
+- **ตรวจ (ถูกต้องอยู่แล้ว):** `ModelConfig.DEFAULT_LIVE_MODEL` / `SEED_LIVE_MODELS` นำด้วย `gemini-4-live` (จัดลำดับตามเวอร์ชัน 4.0 > 3.8, รุ่น Thinking ท้าย) ·
+  `LiveGeminiService.supportsThinkingLevel()` ส่ง `thinking_config` เฉพาะ `gemini-3*` → รุ่น 4 = MINIMAL · `LiveWorker` ส่ง thinking เฉพาะ 3.8 Extended Thinking,
+  `LiveVoiceAlertEngine` เฉพาะ 3.1 · ไม่มี `thinking_budget` / `XHIGH` / `proactivity` / `enable_affective_dialog` ที่ไหนเลย · tool ไม่ระบุ `behavior`
+  (= NON_BLOCKING ค่าปกติ) และไม่ส่ง `scheduling` · `esp32/CloudCheck` ทดสอบ key ด้วย `gemini-4-live` · โหมดแปลใช้ `gemini-4-live-translate` + fallback 3.5
+  + ล็อกเสียง (T269) + ไม่ส่ง tool / ข้อความ
+- **ที่แก้ (`LiveSpecialistService.kt`):** (1) **กด "พัก" ระหว่างแปลยังส่ง `audioStreamEnd` ให้รุ่น 4** — T269 เลิกส่งเฉพาะบนบอร์ด (บนบอร์ดเคยทำให้หลอนแปลประโยคเก่าซ้ำ)
+  → `sendsAudioStreamEnd(mode, model)` ข้ามเฉพาะ 4 Live Translate (โหมดประชุม / fallback 3.5 ยังส่ง) โดยจำ `currentModel` ของเซสชัน
+  (2) `system_instruction` ตอน setup ให้รุ่น 4 (`translateInstruction()`, ข้อความเดียวกับบอร์ด; ค่ะ/ครับ ตามเพศของเสียงที่ล็อกใน `GeminiVoiceProfiles`; รุ่น 3.5 ไม่ส่ง)
+- **ทดสอบ:** `:composeApp:testDebugUnitTest` **712 tests, 0 failures** (เพิ่ม 3: instruction ตามภาษา/เพศเสียง, fallback ไม่มี instruction, ไม่ส่ง audioStreamEnd ให้รุ่น 4)
+  · build `dist/PersonalAIBot-Mobile.apk` 2.2.12 · ยังไม่ได้ลองบนมือถือจริง
+
+**บทเรียน:** เพิ่มค่าใน enum ที่มีตารางคู่ ให้หา `== 0 ? … :` แบบ ternary ที่เดาว่าค่าที่เหลือคือตัวสุดท้ายด้วย (static_assert จับได้เฉพาะตาราง)
 
 ---
 

@@ -1,7 +1,7 @@
 # 📘 ESP32-AI Personal Agent — Master Architecture Specification
 
 > **Project:** Personal AI Agent on ES3C28P (ESP32-S3-N16R8)
-> **Models:** Gemini 3.8 Live → 3.1 Flash Live → 3.8 Live Extended Thinking (auto fallback; T144: Extended Thinking last) · Flash-Lite 3.5 → 3.1 (background)
+> **Models:** Gemini 4 Live (default since T272) → 3.8 Live → 3.1 Flash Live → 4 Live Thinking → 3.8 Live Extended Thinking (auto fallback, T266; T144: the Thinking models last) · Flash-Lite 3.5 → 3.1 (background)
 > **Target Board:** ES3C28P — 2.8" IPS LCD (ILI9341V) + FT6336G touch + ES8311 codec + FM8002E amp + MicroSD
 > **Document Version:** 3.1.0 — + mic button, quota-aware fallback (Google Search), API self-test, PC Studio app
 > **Date:** 2026-10-15
@@ -141,6 +141,7 @@ Gemini → inlineData PCM 24 kHz → Base64 decode → playback ring 3.5 MB (+ T
 - Setup: `responseModalities:["AUDIO"]`, voice `Aoede`, `systemInstruction` (persona + กฎการใช้ความจำ + วันเวลา + core memory + บทสนทนาล่าสุด), `tools` (8, BLOCKING), `input/outputAudioTranscription`, `contextWindowCompression.slidingWindow`, `sessionResumption{handle}`
 - จัดการ: `setupComplete`, `serverContent` (audio/transcripts/interrupted/generationComplete/turnComplete), `toolCall`, `toolCallCancellation`, `sessionResumptionUpdate`, `goAway`, close code/reason
 - gemini-3.8-live: tools default NON_BLOCKING (เราตั้ง BLOCKING; `set_expression` NON_BLOCKING + `scheduling: SILENT` ระดับ FunctionResponse — T071; tool ดึงข้อมูลจากเน็ต NON_BLOCKING + `scheduling: WHEN_IDLE` ผลที่เรียกพร้อมกันส่งครั้งเดียว — T110), ห้าม `thinkingLevel`, proactive audio เปิดถาวร
+- gemini-4-live (T266, ค่าเริ่มต้นตั้งแต่ T272): เหมือน 3.8 Live เมื่อไม่ส่ง `thinkingConfig` (= MINIMAL, รับ BLOCKING + scheduling) · โหมด Thinking = `thinkingLevel` low/medium/high → tool NON_BLOCKING ทุกตัว ห้าม scheduling, จบ turn ดู `interactionStatus` · ไม่มี `thinkingBudget` / `XHIGH` · ห้ามส่ง `proactivity.proactiveAudio: false` และ `enableAffectiveDialog` (บอร์ดไม่ส่งทั้งคู่)
 - v3.1: `googleSearch` ใส่เมื่อเปิดใช้และไม่ได้ถูกพักเพราะโควตา (โควตา Search หมด → เซิร์ฟเวอร์ปิดด้วย 1011 "exceeded your current quota"
   → ลองใหม่โดยไม่มี Search) · ไม่มี `setupComplete` ภายใน 15 วิ → reconnect · close reason ถูกตัดที่ 123 ไบต์ จึงมี `apitest` (REST) ไว้ดู QuotaFailure
 
@@ -202,7 +203,7 @@ flowchart TB
 
 Tools (v3.4.0, 42 + Google Search; ไม่มี MT5/การเทรด — ข้อมูลการเงินอ่านจาก TradingView อย่างเดียว; สั่งเครื่องด้วยเสียง: set_volume/set_brightness (level หรือ change +/-), configure_device, rest_screen (พักหน้าจอ), play_radio(station: เลข/ชื่อ/แนว จากรายการสถานีใน prompt)/stop_radio (วิทยุออนไลน์ — wiki/12), mute_microphone (เปิดไมค์ได้เฉพาะบนจอ, จำข้ามรีบูต); tools ข้อมูลแสดงการ์ดกราฟิก — `wiki/11-Data-Tools-and-Cards.md`): get_weather • get_oil_price • get_market_quote • convert_currency • get_news • calculate • convert_units • get_world_time • get_location • search_knowledge • notes • [finance] market_overview • market_analysis • market_chart (แท่งเทียน TradingView websocket, T142; view smc / signals, T143) • market_sentiment (กลัว/โลภ, คริปโต, เศรษฐกิจ, T143) • market_scan • economic_calendar • position_size • price_alert (+ RSI / MACD / EMA / CHoCH, T143) • ความจำ 5 • set_timer/set_reminder/list_reminders/cancel_reminder • add_task/list_tasks/update_task •
 about_me • water (ThaiWater: ระดับน้ำ/ฝน/พายุ, T100) • get_device_status • set_expression • configure_assistant • list_assistant_options • set_volume • set_brightness • control_led • go_to_sleep
-— behavior ตามโมเดล (3.8 Live BLOCKING ยกเว้น tool ดึงข้อมูลจากเน็ต NON_BLOCKING — T110, Extended Thinking NON_BLOCKING, 3.1 ไม่ระบุ) — ดู `wiki/09-Assistant-Profiles-and-Tools.md`
+— behavior ตามโมเดล (4 Live / 3.8 Live BLOCKING ยกเว้น tool ดึงข้อมูลจากเน็ต NON_BLOCKING — T110, 4 Live Thinking / Extended Thinking NON_BLOCKING, 3.1 ไม่ระบุ) — ดู `wiki/09-Assistant-Profiles-and-Tools.md`
 
 ### งบโทเคนและ auto fallback (v3)
 - Live API คิดโทเคนบริบททั้งหมดทุก turn → `contextWindowCompression` trigger 12k → target 5k, local VAD ส่งเฉพาะเสียงพูด, auto-sleep ปิด session
@@ -253,7 +254,8 @@ ESP32-AI/
 ├── firmware-p4/      เฟิร์มแวร์แยกสำหรับ ESP32-P4 (Guition JC4880P443C จอ 4.3" 480×800 — wiki 19)
 ├── firmware-s3-mini/ เฟิร์มแวร์แยกสำหรับ SparkleIoT XH-S3E-AI_V1.0 (ESP32-S3-N16R8 จอ 0.96" 128×64 OLED, NS4168 + MEMS Mic — wiki 22)
 ├── firmware-c3-mini/ เฟิร์มแวร์แยกสำหรับ Xmini-C3 (ESP32-C3 16 MB No-PSRAM จอ 0.96" 128×64 OLED, ES8311 + NS4150B, Auto-Detect V1/V2 & V3 — wiki 22)
-└── wiki/           Obsidian vault 00–22 + สำเนาเอกสารนี้
+├── firmware-s31/     เฟิร์มแวร์แยกสำหรับ Guition JC3636F118C Knob (ESP32-S31 RISC-V, Arduino 4.0 / IDF 6.1, จอกลม 1.8" 360×360 ST77916 4 หน้าปัด, DRV2605L Haptic, Smart Dial Timer/Smart Home, PDM Mic + PCM5100A + Bluetooth A2DP Source/Sink Hi-Fi DAC, Dynamic 320/160/80 MHz + Die Temp — wiki 31)
+└── wiki/           Obsidian vault 00–31 + สำเนาเอกสารนี้
 ```
 
 ---
