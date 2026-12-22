@@ -2,16 +2,16 @@
 
 # 🤖 PersonalAIBot-ESP32
 
-### A Thai-speaking, real-time voice AI assistant on an ESP32-S3 touch screen
+### A 5-language real-time voice AI assistant on ESP32 touch & OLED boards
 
-**Gemini Live voice** · **on-device long-term memory** · **42 tools with on-screen cards** · **PC companion app**
+**Gemini Live voice (🇹🇭 th · 🇺🇸 en · 🇨🇳 zh · 🇻🇳 vi · 🇮🇩 id)** · **on-device long-term memory** · **42 tools with on-screen cards** · **5-language PC & Android companion apps**
 
 [![ESP32-S3](https://img.shields.io/badge/ESP32--S3-N16R8-E7352C?logo=espressif&logoColor=white)](wiki/01-Hardware-ES3C28P-Pinout.md)
 [![PlatformIO](https://img.shields.io/badge/PlatformIO-Arduino%203.3.12%20%28IDF%205.5%29-F5822A?logo=platformio&logoColor=white)](platformio.ini)
 [![Gemini Live](https://img.shields.io/badge/Gemini-Live%20API-4285F4?logo=googlegemini&logoColor=white)](wiki/05-Gemini-Live-API-Protocol.md)
 [![Firmware](https://img.shields.io/badge/firmware-v4.9.4-3ddc84)](src/app/AppConfig.h)
-[![Tests](https://img.shields.io/badge/host%20tests-4%2C348%20checks%20passing-3ddc84)](host_tests/)
-[![Language](https://img.shields.io/badge/voice-ไทย%20%7C%20English-ffb020)](#)
+[![Tests](https://img.shields.io/badge/host%20tests-7%2C427%20checks%20passing-3ddc84)](host_tests/)
+[![Language](https://img.shields.io/badge/languages-TH%20%7C%20EN%20%7C%20ZH%20%7C%20VI%20%7C%20ID-ffb020)](#)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **English** · [ภาษาไทย](README.th.md)
@@ -24,8 +24,7 @@
 
 ## ✨ What it does
 
-Talk to it like a person — in Thai or English. It answers with natural speech, shows its mood with animated eyes,
-remembers you across days, and pulls live data (weather, fuel prices, markets, news…) onto the screen while it explains.
+Talk to it like a person — in **🇹🇭 ไทย (`th`) · 🇺🇸 English (`en`) · 🇨🇳 中文 (`zh`) · 🇻🇳 Tiếng Việt (`vi`) · 🇮🇩 Bahasa Indonesia (`id`)** (or `Auto`). Both the on-device UI (menus, clock/weather, cards, status, fonts) and Gemini Live voice/prompts support all 5 languages across every board family (ESP32-S3, ESP32-P4, ESP32-S31, XH-S3E-AI, Xmini-C3) and all 3 companion apps (PC Studio, Windows PC Flasher v2.7.0, Android Flasher v2.7.0). Changing the UI language automatically syncs AI Live language (`set uilanguage <th|en|zh|vi|id>`), while AI Live language can still be overridden independently (`set language <th|en|auto|zh|vi|id>`).
 Everything runs on the board itself: **no server, no Raspberry Pi, no vector database** — just Wi-Fi and a Gemini API key.
 
 | | |
@@ -37,7 +36,7 @@ Everything runs on the board itself: **no server, no Raspberry Pi, no vector dat
 | 👀 **Expressive face & Smartwatch UI** | Cozmo-style eyes with 14 emotions, Thai subtitles, crisp anti-aliased icons (mic button bottom-left), even status bar with a Wi-Fi fan and Oswald clock, automatic `USB ⚡` / `%` battery detection (T170: USB vs battery from the plug / unplug voltage step and the PC's USB link, a percent that moves at most 1 % a minute - up only on USB, down only on battery - and `% ⚡` while charging; console `bat`), a bottom-right shortcut button for the **Radio/MP3 player (`♫`)** (next to it the language modes; the vehicle dash button there was removed in T271), and a **Smartwatch-style settings launcher** (8 colourful icon cards across 2 swipeable pages). After a while asleep it turns into a **dim screensaver clock** with **7 selectable themes** (*Modern Weather Hub*, *Smartwatch Ring*, *Cyber Flip Cards*, *Classic Minimal*, *Analog*, *Big-digit desk clock*, *Sun & Moon* sky arc) in one of **9 neon colours** (cyan, green, pink, orange, yellow, purple, red, warm white or the eye colour), the clock as big as the screen allows showing time, Thai date, and live weather + PM2.5 for your chosen province, and wakes up — full brightness — when it hears the wake word ("Jarvis" / "Hi ESP"; at the clock only the word wakes it, since T120 in the default "both" mode too) or when you tap it. **Alert-safe power save (T264, all firmwares):** while asleep it enables `WIFI_PS_MIN_MODEM`, scales CPU down (`160 MHz` listening for wake word / `80 MHz` muted on S3 & C3), auto-shuts off the speaker amplifier after 2 s of silence, skips idle mic resampling and redundant clock redraws, turns off the RGB LED, and adds a **`dimlevel 0` (Screen Off / panel `SLPIN` or OLED charge-pump off)** option — while keeping live `market_anticipation` streams, price alerts, and scheduled reminders active and able to wake the board immediately. |
 | 📊 **Live data cards** | Weather + PM2.5, Thai fuel prices, stocks / gold / crypto / FX, technical analysis, market scanner, economic calendar, news, Wikipedia — drawn as graphics while the AI talks. |
 | 📻 **Internet radio** | A radio-app screen with 16 tested Thai stations (up to 40; `python tools/radio_check.py` checks a station export the way the board plays it): swipe and tap a station, ± volume, ⏸ pause, a red ⏻ button to switch the radio off, and tap the middle of the screen to talk to the assistant as usual. Say "play the luk thung station" or "station 4" and the assistant picks from your list. Edit the list (add, edit, delete, reorder, test URL) in ESP32-AI Studio. MP3/AAC via the Helix decoder; the radio dips to 12 % while you talk. Volume buttons and "turn it down" change the radio only — the assistant's voice stays at its own level (80 by default, `set aivolume`). After "play the radio" the assistant names the station and goes to sleep at once (it never answers the DJ), and "play the radio" with no station resumes the last one. Asking for a lookup with the radio on (weather, news ...) keeps the session open until the answer is spoken (T119). **MP3 from the SD card (T122):** a [วิทยุ | MP3] switch on the radio screen plays the songs in the card's `music` folder (and one level of sub-folders) with the song name and artist from the ID3 tag (Thai tags included) or the file name; next song at the end, pause resumes where it stopped; say "play the song ...", "next song" / "previous song" / "random song", or use `music` in the console. If the card stops answering, the board mounts it again by itself (T125). **Add songs from the PC (T123):** ESP32-AI Studio → 🎵 เพลง (SD) sends MP3s to the card through the USB cable (sha256-checked, ~140 KB/s ≈ 1 min for an 8 MB song), lists, plays and deletes them. It uses the radio's decoder, so it needs no extra RAM. [wiki/12](wiki/12-Internet-Radio.md) |
-| 🏁 **Vehicle dash / Smart Gauge** — **removed from every board in T271** (the user's choice) | The car / motorcycle dash (racing / digital / classic styles, Honda K-Line, OBD-II through an ELM327, the simulator, trouble codes, health check, trip km/l, the OBD log + replay, the `vehicle` tool and `tools/obd_log.py`) is no longer in any firmware. Its last source (v4.9.35) is kept on the local git branch `smart-gauge` for later use — how to bring it back: [wiki/16](wiki/16-Vehicle-Dash.md). **AI language lock (T116):** settings "ภาษาที่ AI พูด" - Thai (locked, default) / English / follow the user (`set language th` / `en` / `auto`, Studio). |
+| 🏁 **Vehicle dash / Smart Gauge** — **removed from every board in T271** (the user's choice) | The car / motorcycle dash (racing / digital / classic styles, Honda K-Line, OBD-II through an ELM327, the simulator, trouble codes, health check, trip km/l, the OBD log + replay, the `vehicle` tool and `tools/obd_log.py`) is no longer in any firmware. Its last source (v4.9.35) is kept on the local git branch `smart-gauge` for later use — how to bring it back: [wiki/16](wiki/16-Vehicle-Dash.md). **5-Language UI & AI Live (T279):** board UI language (`set uilanguage th|en|zh|vi|id`) auto-syncs AI Live language (`set language th|en|auto|zh|vi|id`), with independent override (e.g. `Auto`) in on-device Settings, PC Studio, PC Flasher, and Android Flasher. |
 | 🧭 **Navigation with the phone** (new, not yet tried in a car) | ⚠️ **Phone app 2.2.0 and later no longer send the turns to the board** (T182: reading Google Maps' notification was taken out, Play Protect blocks an APK with that permission) — still working: the phone's GPS on the dash, "where am I", "navigate to …" opens Google Maps. The original design: Google Maps on your Android phone works out the route; the board shows each turn (arrow, distance, street, arrival) on its own screen or as a strip on the dash, and the assistant **says the turn ~20 s before it** ("อีก 300 เมตร เลี้ยวขวาเข้า ถ.พระราม 4"). Say "นำทางไปเซ็นทรัลเวิลด์" and the phone starts Google Maps; ask "อีกไกลไหม", "ถึงกี่โมง", "ตอนนี้อยู่ไหน". The phone's GPS can also be the dash's speed source (any vehicle). Over the phone's Wi-Fi hotspot or USB, paired once over USB, both sides prove the pairing (HMAC, the board first) and every Wi-Fi line after that carries an HMAC seal, so nobody on the same Wi-Fi can inject one. [wiki/18](wiki/18-Phone-Link-Navigation-Plan.md) |
 | ⏰ **Personal assistant** | Timers, reminders (daily / weekdays / weekly), to-do list, notes, price alerts that speak up, calculator, unit & world-time conversion. |
 | 🔁 **Self-healing** | Automatic model fallback, quota-aware back-off, Google Search pause on quota (if enabled), session resumption, Wi-Fi reconnect — and it **remembers up to 6 Wi-Fi networks** it joined before, switching to the strongest one in range when the configured one is gone, and to a remembered network that is clearly stronger (≥ 10 dB) when one comes back; the Wi-Fi menu shows which network is really joined. |
@@ -104,11 +103,15 @@ See [wiki 17](wiki/17-Mobile-Flasher.md).
 >
 > **Already running v3.5.0 or later?** Update over Wi-Fi instead: Settings → **อัปเดตเฟิร์มแวร์** (firmware update). The board downloads the latest release's `-app.bin`, checks it (sha256, image header, version marker, and the release signature once a signing key is set up) and keeps your settings and memory; if the new version fails to start properly it goes back to the old one by itself. The check also works with the radio playing or the AI talking (T121: the TLS handshake to GitHub runs at a higher priority — before, it ran too slowly and GitHub dropped it, "ติดต่อ GitHub ไม่ได้ (HTTP -1)"). See [wiki 13](wiki/13-OTA-Update.md).
 
-### Option B — build from source (maintainer only)
+### Option B — build from source (ESP32-S3 boards)
 
-> **The source code is not published.** This GitHub repository holds the documentation (README, `wiki/`) and the
-> **[Releases](https://github.com/skyliner2008/PersonalAIBot-ESP32/releases)** (firmware for every board + the phone app).
-> Use Option A, the phone app or the Wi-Fi update. The steps below are for the maintainer's own copy (T178).
+> **The ESP32-S3 source code is shared** in **[PersonalAIBot-ESP32-Code](https://github.com/skyliner2008/PersonalAIBot-ESP32-Code)**
+> (T278): the firmware of every ESP32-S3 board (ES3C28P, ES3C35P, JC3248W535, Waveshare / Spotpear 1.54", SenseCAP
+> Watcher, Zhengchen, CHD box), the host tests, the wiki and an `AGENTS.md` / `CLAUDE.md` guide, so you can clone it
+> and keep developing it — with an AI assistant too. This repository holds the documentation (README, `wiki/`) and
+> the **[Releases](https://github.com/skyliner2008/PersonalAIBot-ESP32/releases)** (firmware for every board + the
+> phone app). The source of the other chips (ESP32-P4, ESP32-S31, ESP32-C3) and of the apps is not published (T178).
+> In a clone of the code repository:
 
 ```bash
 pio run -t upload

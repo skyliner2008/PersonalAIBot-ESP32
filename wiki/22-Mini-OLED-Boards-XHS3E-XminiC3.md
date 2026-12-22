@@ -63,7 +63,10 @@ status: active
 
 ## 3. หน้าจอ Monochrome 128×64 OLED UI & การควบคุมด้วยปุ่มกด
 
-เฟิร์มแวร์ทั้ง 2 โปรเจกต์วาดกราฟิกลง `LGFX_Sprite(128, 64)` (16-bit RGB565 สำหรับส่งภาพหน้าจอสีเข้า **ESP32-AI Studio** ผ่านคำสั่ง `screenshot` ที่ขยาย 4 เท่าเป็น `512×256` พิกเซล) และแปลงเป็น **1-bit Monochrome Page-Diff** ส่งออกจอจริง `SSD1306` (0.96") หรือ `SH1106` (1.3", ปรับผ่าน `set oledtype 0|1` หรือเมนูตั้งค่าหน้าจอ) เฉพาะ Page ที่เปลี่ยน
+เฟิร์มแวร์ทั้ง 2 โปรเจกต์วาดกราฟิกลง `LGFX_Sprite(128, 64)` (16-bit RGB565 บน XH-S3E-AI / 8-bit RGB332 บน Xmini-C3 สำหรับส่งภาพหน้าจอสีเข้า **ESP32-AI Studio** ผ่านคำสั่ง `screenshot` ที่ขยาย 4 เท่าเป็น `512×256` พิกเซล) และแปลงเป็น **1-bit Monochrome Page-Diff** ส่งออกจอจริง `SSD1306` (0.96") หรือ `SH1106` (1.3", ปรับผ่าน `set oledtype 0|1` หรือเมนูตั้งค่าหน้าจอ) เฉพาะ Page ที่เปลี่ยน
+
+> **T279 — รองรับ UI & AI Live 5 ภาษา (`th/en/zh/vi/id`) บนจอ OLED ด้วย 0-RAM `MultiFont`:**
+> ทั้ง `firmware-s3-mini/` และ `firmware-c3-mini/` ใช้ `MultiFont` (`ThaiFont20` VLW + `LangVi14` U8g2 6.3 KB + `CjkCn12` U8g2 117.7 KB, ไม่กิน SRAM เพิ่ม) รองรับเมนู/สถานะ/นาฬิกา/สภาพอากาศ/Live Translate และ AI Live ครบทั้ง 5 ภาษา (`set uilanguage` ซิงก์ `set language` อัตโนมัติ, แยกตั้ง `Auto` ได้) — ผ่านการตรวจสอบ glyph 0 missing และ build ผ่านทั้งสองบอร์ด (`xh-s3e-ai` Flash 71.8% / RAM 25.4%, `xmini-c3` Flash 47.7% / RAM 19.0%)
 
 ### การควบคุมด้วยปุ่มกดบนบอร์ด
 

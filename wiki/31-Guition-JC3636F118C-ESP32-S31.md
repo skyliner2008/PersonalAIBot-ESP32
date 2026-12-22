@@ -24,6 +24,8 @@ IMU **QMI8658C** · microSD (SDMMC 4-bit) · แบต (รุ่นมีแบ
 > ทุกบรรทัด ยกเว้นแก้บั๊ก Watcher หนึ่งจุด (แถบภาพสุดท้ายอ่าน `srcOf` เลยตาราง — `src/ui/UiManager.cpp`) · ทุก path `src/…` ในหน้านี้ที่เป็นงานของ S31
 > (`RoundHud`, `BtSpeaker`, `AdcRead`, `CryptoCompat`, `LGFX_JC3636F118`) = `firmware-s31/src/…` · ฟีเจอร์ที่อยากได้ทั้งสองฝั่ง ต้องแก้ทั้งสองชุด ·
 > build ทดสอบหลังแยก: S31 image เท่าเดิม (4,421,184 B), S3 ทั้ง 8 env, host tests 4,545 ผ่าน
+>
+> **T279 — รองรับ UI & AI Live 5 ภาษา (`th/en/zh/vi/id`):** พอร์ต `UiLang` + 5 ภาษาครบทุกหน้าจอของ S31 (`RoundHud`, `HudArt`, `DialScreens`, `BtDacScreen`, `SettingsScreens`, `CardScreen`, `RadioScreen`, `LangScreen`) พร้อมฟอนต์ `LangExt15/18` + `CjkCn16` (0 missing glyphs) และ `set uilanguage` / `set language` — build `jc3636f118` ผ่าน (RAM 32.5%, Flash 87.7%)
 
 ## ⚠️ ชิปใหม่ = core ใหม่
 

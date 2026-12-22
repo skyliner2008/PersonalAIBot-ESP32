@@ -229,6 +229,17 @@ IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ---
 
+## รองรับ UI 5 ภาษา & ฟอนต์ครบทุกบอร์ด (T279)
+
+- **5 ภาษา:** 🇹🇭 `ไทย (th)` · 🇺🇸 `English (en)` · 🇨🇳 `中文 (zh)` · 🇻🇳 `Tiếng Việt (vi)` · 🇮🇩 `Bahasa Indonesia (id)` — แกนกลาง `src/util/UiLang.{h,cpp}` เก็บสตริงใน flash `.rodata` (0 heap, อ่านแบบ lock-free atomic) พร้อมวัน/เดือน/สภาพอากาศ 23 รหัส WMO, `EmotionCue` 5 ภาษา, และ `Personas` 5 ภาษา
+- **แยกภาษา UI กับภาษา AI Live:** `uiLanguage` (`0..4`, NVS `"uilang"`) กับ `language` (`AiLanguage 0=th, 1=en, 2=auto, 3=zh, 4=vi, 5=id` คงดัชนี NVS เดิม 0/1/2) — เปลี่ยนภาษา UI ผ่านเมนูหรือ `set uilanguage <th|en|zh|vi|id>` จะซิงก์ภาษา AI Live และ `scriptfont::setPreferred(Zh ? Cn : Ja)` ให้อัตโนมัติ โดยยังเปลี่ยนภาษา AI แยกเป็น `Auto` หรือภาษาอื่นได้ (`set language ...`)
+- **ชุดฟอนต์แต่ละตระกูลบอร์ด (`tools/gen_lang_fonts.py`):**
+  - **ESP32-S3 (`src/`) & ESP32-S31 (`firmware-s31/`):** `ThaiFont20/26` (VLW) + `LangExt15/18` (VLW ครอบคลุมเวียดนามครบ 134 ตัวอักษร) + `CjkCn16` (U8g2 GB2312 Level-1 3,755 อักษรจีน)
+  - **ESP32-P4 (`firmware-p4/`):** `ThaiFont20/26/34/44B` (VLW) + U8g2 1-bit 0-RAM **`LangVi18`** (3.9 KB) / **`LangVi24`** (5.2 KB) + **`CjkCn14`** (139 KB, GB2312 Level-1) ผ่าน `MultiFont` — ประหยัด flash 112.8 KB ทำให้ทั้ง `esp32p4-r3` และ `esp32p4-r3-zigbee` อยู่ใต้ลิมิต 6.25 MB
+  - **OLED Minis (`firmware-s3-mini/`, `firmware-c3-mini/`):** 0-RAM `MultiFont` (`ThaiFont20` VLW + `LangVi14` U8g2 6.3 KB + `CjkCn12` U8g2 117.7 KB) — วาดไทย/อังกฤษ/จีน/เวียดนาม/อินโดฯ ครบโดยไม่กิน SRAM เพิ่ม
+
+---
+
 ## เมนูและคีย์บอร์ด
 
 ดู [[09-Assistant-Profiles-and-Tools#2. เมนูตั้งค่า (ทัช) + คีย์บอร์ดไทย/อังกฤษ]]

@@ -53,6 +53,7 @@ status: implemented
 │   └── Wi-Fi ที่จำไว้   (สูงสุด 6 · แตะ = ลืม, มียืนยัน — T099 · ย้ายไปตัวที่แรงกว่า ≥ 10 dB เอง — T103)
 ├── API Key             (คีย์บอร์ดอังกฤษ, ซ่อน/แสดง)
 ├── โมเดล AI            (3.8 Live / 3.8 Extended Thinking / 3.1 Flash Live) + ระดับการคิด
+├── ภาษา UI / ภาษาที่ AI พูด (T279: 5 ภาษา ไทย/English/中文/Tiếng Việt/Bahasa Indonesia + Auto; เปลี่ยน UI ซิงก์ AI อัตโนมัติ, แยกตั้ง AI อิสระได้; `set uilanguage` / `set language`; Gemini Live ส่ง `speechConfig.languageCode` BCP-47 `th-TH/en-US/zh-CN/vi-VN/id-ID`)
 ├── ระดับเสียง • ความสว่างจอ • พักเมื่อเงียบ (1/3/5/10/30 นาที/ไม่พัก)
 ├── จัดความจำอัตโนมัติ (Flash-Lite) เปิด/ปิด
 ├── ค้นหาเว็บ (Google Search) เปิด/ปิด   (ค่าเริ่มต้นปิด — key free tier ใช้ไม่ได้ ดู T048/T049)

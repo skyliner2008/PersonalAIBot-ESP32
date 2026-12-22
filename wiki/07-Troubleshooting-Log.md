@@ -16,6 +16,7 @@ This page documents common issues encountered during development and their solut
 
 | # | Issue | Category | Status |
 |---|-------|----------|--------|
+| T278 | [[#T278 แชร์ซอร์ส ESP32-S3 ที่ repo แยก — host tests อ่านไฟล์ของชิปอื่น]] | GitHub / host tests / เอกสาร | ✅ `tools/push_code_repo.py` (2026-12-13) |
 | T276 | [[#T276 ESP32-S31 ไม่รับคำสั่งหลังสแกน (Flasher "บอร์ดไม่รับคำสั่ง") + แฟลชไม่ผ่าน]] | USB Serial/JTAG / ESP32-S31 / Arduino 4.0 / Flasher | ✅ แก้เฟิร์มแวร์ + ทดสอบบน COM11 · ผู้ใช้ยืนยันใน Flasher: เจอบอร์ดปกติ (2026-12-08) · แฟลชผ่าน `tools/esptool_s31_push.py` |
 | T275 | [[#T275 ธีมหน้าหลัก ESP32-S31 ใหม่ 5 แบบ — วงแหวนรอบนอกเป็นนาฬิกา]] | UI / ESP32-S31 / ประสิทธิภาพ | ✅ แฟลช + จับภาพบนบอร์ดจริงครบ 5 ธีม (COM11) — รอผู้ใช้ดูด้วยตา |
 | T273 | [[#T273 บอร์ด Guition JC3636F118C (ESP32-S31) — ซอร์สเดียวกันบน Arduino 4.0 / IDF 6.1]] | บอร์ดใหม่ / ESP32-S31 / Arduino 4.0 / IDF 6.1 / mbedTLS 4 / Bluetooth A2DP | 🔄 **รันบนบอร์ดจริงแล้ว** (DMA ของ LovyanGFX ค้างบน S31 → FIFO 80 MHz; หน้าหลัก HUD จอกลม 360×360 ~16 fps; Wi-Fi 6 อัปโหลดช้า → b/g/n; knob อ่านด้วย timer + debounce; หูฟัง BT A2DP: คิวใหม่ไม่ตัดเสียง + AVRCP volume — รอผู้ใช้ฟัง) · build ✓ (`firmware-s31/`, core แยก) — mbedTLS 4 → `CryptoCompat.h` (PSA), `i2s_port_t` หาย, esp-dsp `_ae32` มีแค่ Xtensa, ไม่มี ESP-SR (ไม่มีคำปลุก) · S3 ยัง build ผ่าน · แก้ Watcher อ่าน `srcOf` เลยตาราง · ยังไม่ได้ลองบนบอร์ดจริง |
@@ -189,6 +190,29 @@ This page documents common issues encountered during development and their solut
 | T010 | [[#T010 Wi-Fi เชื่อมต่อไม่ได้]] | Network | 📘 Reference |
 
 > 📘 Reference = แนวทางทั่วไปที่เขียนไว้ก่อนทดสอบบนบอร์ดจริง ไม่ใช่ปัญหาที่เกิดขึ้นแล้ว
+
+---
+
+## T278 แชร์ซอร์ส ESP32-S3 ที่ repo แยก — host tests อ่านไฟล์ของชิปอื่น
+
+**งาน (2026-12-13, ผู้ใช้สั่ง):** อัปซอร์ส ESP32-S3 + wiki + md ขึ้น github.com/skyliner2008/PersonalAIBot-ESP32-Code ให้คนอื่น clone
+ไปพัฒนาต่อกับ Claude / AI อื่นได้ทันที — ไม่รวมแอปมือถือ (repo เอกสารเดิมยังไม่มีโค้ดตาม T178)
+
+**ปัญหาที่เจอ:** สำเนาที่มีแค่โฟลเดอร์ของ S3 build host tests ไม่ผ่าน — test 8 ไฟล์ include header ของ `firmware-p4/src/util/`
+และ `run_tests.*` คอมไพล์ `firmware-c6-zigbee/p4-lib/ZigbeeC6/ZigbeeView.cpp` · ส่วน `make_release.py` ค่าปกติ (ทุกบอร์ด) ล้มเพราะหาโฟลเดอร์ P4 / S31 / C3 ไม่เจอ
+· README หลักบอกว่า "ไม่เผยแพร่ซอร์สโค้ด" ซึ่งขัดกับ repo โค้ด
+
+**แก้:** `tools/push_code_repo.py` ปรับเฉพาะในสำเนา (ซอร์สในเครื่องไม่เปลี่ยน): include ของ P4 ที่ `src/util/` มีไฟล์เดียวกัน
+(DayTradeMath, NewsTone, PatternMath, SignalJournal, TuyaSign — ตรวจแล้วเหมือนกันทุกไบต์) → `util/X.h` · ตัด `test_echotext` / `test_skymath` /
+`test_zigbee` และ `TEST(modbus_rtu_frames)` (โค้ดมีแค่ใน P4 / C6) + บรรทัดใน `run_tests.*` · สคริปต์หยุดถ้ายังมี include `../firmware-` เหลือ
+(test ใหม่ที่อ่านไฟล์ชิปอื่น → เพิ่มใน `DROPPED_TESTS` / `DROPPED_TEST_BLOCKS`) · README หลักไปเป็น `PROJECT_README*.md` + หมายเหตุด้านบน,
+README / AGENTS.md / CLAUDE.md / GEMINI.md ของ repo โค้ดเขียนใหม่ใน `tools/code_repo/` · `make_release.py` ค่าปกติข้ามบอร์ดที่ไม่มี `platformio.ini`
+· สแกนก่อน push: key (AIza / AQ. / ghp_ / github_pat_ / sk-ant- / private key), `secrets.h`, ค่าใน `secrets.example.h` ต้องเป็นตัวอย่าง,
+path โฟลเดอร์ home ของเครื่อง, ไฟล์ > 50 MB
+
+**ผล:** สำเนา 442 ไฟล์ (v4.9.37) build เหมือน clone ใหม่: `pio run -e esp32s3` ผ่าน (4 นาที 34 วิ, `firmware.bin` 4,895,488 B — ไม่มี path
+ของเครื่องใน image) · host tests ในสำเนา 4,392 checks 0 failures · สแกนไม่พบ key / ข้อมูลส่วนตัว · ลิงก์ใน README ทุกอันชี้ไฟล์ที่มีในสำเนา
+(ยกเว้น `.github/workflows/firmware.yml` ที่ไม่แชร์) · ครั้งถัดไป: commit ใน main แล้ว `python tools/push_code_repo.py` (เพิ่ม `--build` เมื่อแก้ host tests / build)
 
 ---
 

@@ -12,6 +12,10 @@ status: implemented
 
 ต่อบอร์ดผ่าน USB (serial 115200) แล้วจัดการทุกอย่างจาก PC — ไม่ต้องพิมพ์บนคีย์บอร์ดจอเล็ก
 
+> **T279 — รองรับ UI 5 ภาษา (🇹🇭 ไทย · 🇺🇸 English · 🇨🇳 中文 · 🇻🇳 Tiếng Việt · 🇮🇩 Bahasa Indonesia) ทั้ง PC Studio และ PC Flasher (v2.7.0):**
+> - **PC Studio (`tools/pc_app/studio_i18n.py`):** ตัวเลือกภาษา 5 ภาษาบนแถบเครื่องมือ (จำค่าไว้ที่ `studio_prefs.json`, สลับภาษาได้ทันทีโดยไม่ตัด Serial) + เพิ่มฟิลด์ **"ภาษา UI บนบอร์ด"** (`set uilanguage`) คู่กับ **"ภาษาที่ AI พูด"** 6 ตัวเลือก (`set language 0..5`) โดยเลือกภาษา UI จะซิงก์ภาษา AI ให้อัตโนมัติและยังแยกตั้ง `Auto` ได้
+> - **PC Flasher Windows v2.7.0 (`tools/pc_flasher/Shared/I18n.cs`):** ตัวเลือก 5 ภาษาที่มุมขวาบนของแถบหัว (จำไว้ที่ `%APPDATA%\ESP32-AI-Flasher\lang.txt`, รีเฟรชทุกแท็บ + การ์ดสถานะ `diag` + ฟอร์มตั้งค่าทันที) + ฟิลด์ `uilanguage` / `language` ในหมวดโมเดล & ภาษา (xunit 60/60 ผ่าน)
+
 ## เริ่มใช้งาน
 
 ### เครื่องที่ไม่มี Python — `ESP32-AI-Studio.exe` (T194)

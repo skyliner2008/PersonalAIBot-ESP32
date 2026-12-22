@@ -174,7 +174,8 @@ Gemini → inlineData PCM 24 kHz → Base64 decode → playback ring 3.5 MB (+ T
 v3.1: แตะปุ่มไมค์ = เปิด/ปิดไมค์ · แตะที่อื่น = หยุดพูด/ปลุก/ลองเชื่อมต่อใหม่/ตาเด้ง (ไม่สลับไมค์แล้ว) · ERROR ครอบคลุมช่วงพักเพราะโควตา ·
 จอ IPS ต้องเปิด color inversion (`lcdInvert`, ค่าเริ่มต้นเปิด) จึงได้พื้นดำ
 
-ฟอนต์ `ThaiFont26` (TH Sarabun New, 192 glyphs, 27 KB) สร้างด้วย `tools/gen_thai_font.py`
+ฟอนต์ `ThaiFont26` / `ThaiFont20` (TH SarabunPSK Bold) + ระบบ **5 ภาษาเต็มรูปแบบ (T279: 🇹🇭 `th` · 🇺🇸 `en` · 🇨🇳 `zh` · 🇻🇳 `vi` · 🇮🇩 `id`)** ผ่าน `src/util/UiLang.{h,cpp}` และ `MultiFont` (`LangExt15/18` + `CjkCn16` บน S3/S31, U8g2 0-RAM `LangVi18/24` + `CjkCn14` บน P4, 0-RAM `LangVi14` + `CjkCn12` บน OLED minis) สร้างด้วย `tools/gen_thai_font.py` และ `tools/gen_lang_fonts.py`
+แยกค่า `uiLanguage` (`0..4`, NVS `"uilang"`) กับ `language` (`AiLanguage 0=th, 1=en, 2=auto, 3=zh, 4=vi, 5=id`) โดยเปลี่ยนภาษา UI ซิงก์ AI Live อัตโนมัติและยัง override AI แยกได้ (`speechConfig.languageCode` BCP-47 `th-TH/en-US/zh-CN/vi-VN/id-ID`)
 การตัดบรรทัด `src/util/TextWrap.h` ไม่แยกสระบน/ล่าง/วรรณยุกต์/สระหน้า
 
 ---
@@ -241,13 +242,14 @@ ESP32-AI/
 │   ├── display/            TouchFT6336, LGFX_ES3C28P, fonts/ThaiFont26 + ThaiFont20
 │   ├── memory/             MemoryStore, EpisodicLog, TextFeatures, AppendSink, AsyncFileSink
 │   ├── system/             I2cBus, Storage
-│   ├── util/               Utf8, Base64, TextWrap, TimeFmt, JsonFrame, PsramAlloc, JsonAlloc
+│   ├── util/               Utf8, Base64, TextWrap, TimeFmt, JsonFrame, PsramAlloc, JsonAlloc, UiLang (5-lang), LiveLang, EmotionCue
 │   └── phone/              แอปมือถือ (T083): PhoneProtocol (ข้อความ, TurnAnnouncer), PhoneLink (USB / Wi-Fi, จับคู่, handshake HMAC)
 │                           (T271: vehicle/ หน้าปัดรถ ถอดออกทุกบอร์ด — ซอร์สเก่าใน branch `smart-gauge`)
 ├── host_tests/     test_main.cpp, run_tests.bat
-├── tools/          gen_thai_font.py, gen_root_ca.py
-│   ├── pc_app/     esp32_ai_studio.py (ESP32-AI Studio), run_studio.bat, requirements.txt
-│   ├── mobile_app/   แอปมือถือ "Personal AI Bot" (T088): composeApp = Jarvis จากโปรเจค PersonalAIBot (ไม่มี MT5, T089; คำปลุก "Hey Jarvis" openWakeWord ในเครื่อง, T091) + esp32 = หน้าบอร์ด ESP32 (ธีม Jarvis)
+├── tools/          gen_thai_font.py, gen_lang_fonts.py, gen_root_ca.py
+│   ├── pc_app/     esp32_ai_studio.py + studio_i18n.py (ESP32-AI Studio 5-lang), run_studio.bat, requirements.txt
+│   ├── pc_flasher/ ESP32-AI Flasher Windows C# WPF v2.7.0 (Shared/I18n.cs 5-lang) + Tests (xunit)
+│   ├── mobile_app/   แอปมือถือ "Personal AI Bot" (T088): composeApp = Jarvis + esp32/flasher v2.7.0 (AppLang.kt + values-{en,zh,vi,in} 5-lang)
 │   │                 (แฟลชผ่าน USB OTG T080, สถานะ/log/ตั้งค่า/แชท T081, นำทาง T083 — UsbCdcPort, EspLoader, FlashPlan, BoardLink, Console)
 │   └── build_mobile_apk.py  → dist/PersonalAIBot-Mobile.apk (publish_release.py แนบให้ release)
 ├── _backup/        โค้ดและเอกสารก่อนอัปเกรด v2 / v3

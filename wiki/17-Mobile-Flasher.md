@@ -17,6 +17,10 @@ status: active
 > | `tools/mobile_app/composeApp` | แอป Jarvis (Kotlin Multiplatform + Compose): แชท/Live เสียง Gemini, ความจำ, tools, avatar Godot, automation ฯลฯ — package `com.skyliner2008.jarvis` (applicationId เดิมของ Jarvis → ติดตั้งทับแอป Jarvis เดิมได้ ข้อมูลอยู่ครบ ถ้าเซ็นด้วยกุญแจเดียวกัน) |
 > | `tools/mobile_app/esp32` | Android library = ESP32-AI Flasher เดิม (โค้ด + test ไม่เปลี่ยน, package `io.github.skyliner2008.pabflasher`) เปิดด้วย `pabflasher.MainActivity` |
 >
+> **T279 — รองรับ UI 5 ภาษาเต็มรูปแบบ (ESP32-AI Flasher v2.7.0 / `flasherVersionCode=29`):**
+> - 🇹🇭 ไทย (`th`) · 🇺🇸 English (`en`) · 🇨🇳 中文 (`zh`) · 🇻🇳 Tiếng Việt (`vi`) · 🇮🇩 Bahasa Indonesia (`id`) — เพิ่ม `AppLang.kt`, ไฟล์ทรัพยากร `res/values-{en,zh,vi,in}/strings.xml` และ `flasher/res/values-{en,zh,vi,in}/flasher.xml` พร้อมปุ่มธงมุมซ้ายบนของแถบหัวสำหรับสลับภาษาแอปทันที (จำไว้ใน `SharedPreferences`)
+> - แท็บตั้งค่า (หมวดโมเดล & ภาษา) เพิ่มตัวเลือก **"ภาษา UI บนบอร์ด"** (`set uilanguage`) ซิงก์อัตโนมัติกับ **"ภาษาที่ AI พูด (Live)"** (`set language 0..5`) โดยยังปรับเป็น `Auto` แยกได้ · `:esp32:testDebugUnitTest` + `:flasher:compileDebugKotlin` ผ่านทั้งหมด
+>
 > **T272 — ตรวจการเปลี่ยนเป็น Gemini 4 Live / 4 Live Translate (แอป 2.2.12):** ผู้ช่วยใช้ `gemini-4-live` เป็นค่าเริ่มต้นและนำ fallback · ไม่ส่ง
 > `thinking_config` ให้รุ่น 4 (= MINIMAL; ส่งเฉพาะรุ่น `gemini-3*`) · ไม่มี `thinking_budget` / `XHIGH` / `proactivity` / `enable_affective_dialog` ·
 > tool ไม่ระบุ `behavior` (= NON_BLOCKING ค่าปกติของรุ่น 4) และไม่ส่ง `scheduling` ✓ · `LiveWorker` / `LiveVoiceAlertEngine` / `esp32/CloudCheck` ใช้ 4 Live ไม่ส่ง thinking ✓ ·

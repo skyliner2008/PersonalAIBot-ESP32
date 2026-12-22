@@ -28,6 +28,10 @@ status: reference
 - **ซอร์สโค้ดไม่ขึ้น GitHub (T178):** GitHub มีแค่เอกสาร (branch `public` ในเครื่อง → GitHub `main`) + Releases; `main` ในเครื่องเก็บโค้ดและประวัติครบ ·
   hook `pre-push` ปฏิเสธการ push commit ที่มีไฟล์นอกรายการเอกสาร · tag ของ release อยู่บน commit `public` (Source code zip = เอกสาร) ·
   **สำรองโค้ดเอง** (ไม่มีบน GitHub แล้ว) เช่น `git bundle create <ไดรฟ์อื่น>/esp32-ai.bundle --all`
+- **ยกเว้น: ซอร์ส ESP32-S3 แชร์ที่ repo แยก (T278):** [PersonalAIBot-ESP32-Code](https://github.com/skyliner2008/PersonalAIBot-ESP32-Code)
+  มี `src/` `include/` `lib/` `host_tests/` `models/` `platformio.ini` สคริปต์ build + `wiki/` + md และคู่มือ AI (`AGENTS.md` / `CLAUDE.md` /
+  `GEMINI.md`) — ไม่มีแอปมือถือ / แอป PC / ชิปอื่น · ผู้ดูแลอัปเดตด้วย `python tools/push_code_repo.py` (คัดจาก commit ล่าสุดของ `main`,
+  ประวัติของตัวเอง, สแกน key ก่อน push) · คนที่ clone ไป: `pio run` → `pio run -e <env> -t upload` — ดู README / AGENTS.md ของ repo นั้น
 (build → Release แบบร่าง → แนบ `.bin` + `.sha256` → เผยแพร่ → ดาวน์โหลดกลับมาเทียบ sha256) — ใช้ token ที่ Git Credential Manager เก็บไว้ ไม่แสดงออกมา
 - **ทำไมไม่อัตโนมัติ:** บัญชี GitHub ถูกล็อกเรื่อง billing (แก้หลายรอบไม่ผ่าน) GitHub Actions จึงรันไม่ได้ — workflow `.github/workflows/firmware.yml` ตั้งเป็นกดรันเองเท่านั้น (ใส่ `push: {branches: [main]}` กลับเมื่อ Actions ใช้ได้)
 - **Immutable releases:** แนบไฟล์ได้เฉพาะตอนเป็นร่าง และชื่อ tag ที่เคยเผยแพร่แล้วใช้ซ้ำไม่ได้ (v3.2.0 ถูกล็อกถาวร → ข้ามไป v3.2.1) — ทุก Release ต้องเปลี่ยนเลขเวอร์ชัน
